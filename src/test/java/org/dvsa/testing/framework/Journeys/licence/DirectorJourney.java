@@ -42,7 +42,6 @@ public class DirectorJourney extends BasePage {
     public String lastDirectorRemovedMessage = "Last director removed";
 
     public String internalDirectorTask = "//a[text()='Add director(s)']";
-    public String internalUrgentCheckboxLabel = "//div[4]/label";
     public String GVPeopleChangeSnapshot = "GV81";
     public String PSVPeopleChangeSnapshot = "PSV431";
 
@@ -121,6 +120,17 @@ public class DirectorJourney extends BasePage {
                         + "[.//input[@name='data[question]']]//p[contains(@class,'govuk-error-message')]",
                 SelectorType.XPATH).replace("Error:", "").trim(),
                 "The conviction declaration should show its inline error");
+    }
+
+    public void verifyInvalidDateOfBirthValidation(String expectedError) {
+        List<WebElement> summaryErrors = findElements(
+                ".govuk-error-summary__list a[href='#dob_day']", SelectorType.CSS);
+        assertEquals(3, summaryErrors.size(), "The error summary should report each invalid date component");
+        summaryErrors.forEach(error -> assertEquals(expectedError, error.getText()));
+
+        List<WebElement> inlineErrors = findElements("#dob-error .govuk-error-message", SelectorType.CSS);
+        assertEquals(3, inlineErrors.size(), "The date of birth should show an error for each invalid component");
+        inlineErrors.forEach(error -> assertEquals(expectedError, error.getText().replace("Error:", "").trim()));
     }
 
     public void addPersonDetails() {
@@ -214,13 +224,13 @@ public class DirectorJourney extends BasePage {
     }
 
     public void assertTaskCheckBoxSelected() {
-        String isSelected = findElement(world.directorJourney.internalUrgentCheckboxLabel, SelectorType.XPATH, 30).getAttribute("class");
-        assertEquals("selected", isSelected);
+        assertTrue(findElement("details[urgent]", SelectorType.ID, 30).isSelected(),
+                "The urgent task checkbox should be selected");
     }
 
     public void assertTaskCheckBoxUnselected() {
-        String isSelected = findElement(world.directorJourney.internalUrgentCheckboxLabel, SelectorType.XPATH, 30).getAttribute("class");
-        assertEquals("", isSelected);
+        assertFalse(findElement("details[urgent]", SelectorType.ID, 30).isSelected(),
+                "The urgent task checkbox should not be selected");
     }
 
     public void assertDirectorCount(int count) {
