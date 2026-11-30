@@ -171,17 +171,9 @@ public class DirectorVariation extends BasePage {
         waitForTextToBePresent(directorJourney.validationTitle);
     }
 
-    @Then("the add a director page incorrect value validation should appear")
-    public void theAddADirectorPageIncorrectValueValidationShouldAppear() {
-        // Name fields do not currently contain any incorrect value validation
-
-        List<WebElement> listOfSummaryErrors = findElements(directorJourney.listOfSummaryErrors, SelectorType.XPATH);
-        assertEquals(directorJourney.dateOfBirthEmptyFieldValidation, listOfSummaryErrors.get(0).getText());
-        assertEquals(directorJourney.dateOfBirthEmptyFieldValidation, listOfSummaryErrors.get(1).getText());
-        assertEquals(directorJourney.dateOfBirthEmptyFieldValidation, listOfSummaryErrors.get(2).getText());
-
-
-        assertTrue(isTextPresent(directorJourney.dateOfBirthEmptyFieldValidation));
+    @Then("the add a director page incorrect value validation should show {string}")
+    public void theAddADirectorPageIncorrectValueValidationShouldAppear(String expectedError) {
+        world.directorJourney.verifyInvalidDateOfBirthValidation(expectedError);
     }
 
     @Then("the director financial history page empty field validation should appear")

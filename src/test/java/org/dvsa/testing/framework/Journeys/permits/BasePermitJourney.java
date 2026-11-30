@@ -12,6 +12,9 @@ import org.dvsa.testing.framework.pageObjects.external.pages.OverviewPage;
 import org.dvsa.testing.framework.pageObjects.external.pages.PermitTypePage;
 import org.dvsa.testing.framework.pageObjects.external.pages.SelectALicencePage;
 import org.dvsa.testing.framework.pageObjects.external.pages.baseClasses.BasePermitPage;
+import org.openqa.selenium.By;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.util.concurrent.TimeUnit;
 
@@ -71,8 +74,31 @@ public class BasePermitJourney extends BasePermitPage {
         // Note not ready for MLH but not needed.
         SelectALicencePage.clickLicence(world.applicationDetails.getLicenceNumber());
         SelectALicencePage.saveAndContinue();
+        new WebDriverWait(getDriver(), java.time.Duration.ofSeconds(WAIT_TIME_SECONDS))
+                .until(ExpectedConditions.visibilityOfElementLocated(
+                        By.cssSelector("span.govuk-caption-xl, .govuk-warning-text__text")));
         if (!isElementPresent("//*[contains(@class,'govuk-warning-text__text')]", SelectorType.XPATH)) {
             setFullReferenceNumber(OverviewPage.getReferenceFromPage());
+        }
+    }
+
+    public void verifyCancellationPageDetails() {
+        getText(PAGE_HEADING, SelectorType.XPATH);
+        assertTrue(isElementPresent("//p[contains(text(),'By cancelling you understand that:')]", SelectorType.XPATH)
+                && isElementPresent("//li[contains(text(),'this application will be cancelled permanently')]", SelectorType.XPATH)
+                && isElementPresent("//li[contains(text(),'the information you have entered will be deleted')]", SelectorType.XPATH)
+                && isElementPresent("//li[contains(text(),'you will not be able to access it again and must make a new application in the future')]", SelectorType.XPATH));
+        verifyCancellationCheckboxText();
+    }
+
+    public void verifyCancellationCheckboxText() {
+        assertEquals("I confirm that I would like to cancel my application.",
+                getText("//label[@for='ConfirmCancel']", SelectorType.XPATH).trim());
+    }
+
+    public void selectCancellationCheckbox() {
+        if (!findElement("ConfirmCancel", SelectorType.ID).isSelected()) {
+            scrollAndClick("//label[@for='ConfirmCancel']", SelectorType.XPATH);
         }
     }
 

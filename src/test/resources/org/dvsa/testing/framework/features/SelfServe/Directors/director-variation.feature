@@ -62,7 +62,7 @@ Feature: Add a director variation
   @ss_regression @directors-validations-2
   Scenario: Add a director page validation (incorrect information)
     When I wrongly fill in and submit the add a director page
-    Then the add a director page incorrect value validation should appear
+    Then the add a director page incorrect value validation should show "Enter date of birth"
 
   @ss_regression @directors-validations
   Scenario: Director financial history page validation

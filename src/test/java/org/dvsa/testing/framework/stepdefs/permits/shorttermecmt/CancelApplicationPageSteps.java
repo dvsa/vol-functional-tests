@@ -1,17 +1,18 @@
 package org.dvsa.testing.framework.stepdefs.permits.shorttermecmt;
 
 import io.cucumber.java.en.And;
-import org.dvsa.testing.framework.pageObjects.BasePage;
-import org.dvsa.testing.framework.pageObjects.external.pages.CancellationPage;
-
-import static org.junit.jupiter.api.Assertions.*;
+import org.dvsa.testing.framework.Injectors.World;
 
 
-public class CancelApplicationPageSteps extends BasePage {
+public class CancelApplicationPageSteps {
+    private final World world;
+
+    public CancelApplicationPageSteps(World world) {
+        this.world = world;
+    }
+
     @And("the cancel application page displays the correct text")
     public void theCancelApplicationPageDisplaysTheCorrectText() {
-        CancellationPage.getPageHeading();
-        assertTrue(CancellationPage.isAdvisoryTextPresent());
-        assertEquals("I confirm that I would like to cancel my application.", CancellationPage.getConfirmCheckboxText());
+        world.basePermitJourney.verifyCancellationPageDetails();
     }
 }
