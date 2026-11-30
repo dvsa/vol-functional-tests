@@ -32,7 +32,7 @@
         <!-- Utilities (not inherited from active-support) -->
         <commons-csv.version>1.12.0</commons-csv.version>
         <hamcrest.version>1.3</hamcrest.version>
-        <zt-zip.version>1.15</zt-zip.version>
+        <zt-zip.version>1.18.1</zt-zip.version>
         <lorem.version>2.1</lorem.version>
         <httpclient.version>4.5.14</httpclient.version>
         <httpclient5.version>5.6.4</httpclient5.version>
