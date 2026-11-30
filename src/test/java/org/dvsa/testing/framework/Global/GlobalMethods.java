@@ -61,7 +61,7 @@ public class GlobalMethods extends BasePage {
         }
 
         if (isTextPresent("Welcome to your account")) {
-            waitAndClick("//label[@for='termsAgreed']", SelectorType.XPATH);
+            world.selfServeUIJourney.agreeToTerms();
             waitAndClick("submit", SelectorType.ID);
         }
     }
@@ -100,7 +100,7 @@ public class GlobalMethods extends BasePage {
         click(submitButton, SelectorType.XPATH);
         untilNotInDOM(submitButton, 5);
         if (isTextPresent("Welcome to your account")) {
-            waitAndClick("//label[@for='termsAgreed']", SelectorType.XPATH);
+            world.selfServeUIJourney.agreeToTerms();
             waitAndClick("submit", SelectorType.ID);
         }
     }
