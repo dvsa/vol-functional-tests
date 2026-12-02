@@ -125,11 +125,11 @@ public class DirectorJourney extends BasePage {
     public void verifyInvalidDateOfBirthValidation(String expectedError) {
         List<WebElement> summaryErrors = findElements(
                 ".govuk-error-summary__list a[href='#dob_day']", SelectorType.CSS);
-        assertEquals(3, summaryErrors.size(), "The error summary should report each invalid date component");
+        assertEquals(1, summaryErrors.size(), "The error summary should report the invalid date of birth once");
         summaryErrors.forEach(error -> assertEquals(expectedError, error.getText()));
 
-        List<WebElement> inlineErrors = findElements("#dob-error .govuk-error-message", SelectorType.CSS);
-        assertEquals(3, inlineErrors.size(), "The date of birth should show an error for each invalid component");
+        List<WebElement> inlineErrors = findElements("#dob-error.govuk-error-message", SelectorType.CSS);
+        assertEquals(1, inlineErrors.size(), "The date of birth should show one inline error");
         inlineErrors.forEach(error -> assertEquals(expectedError, error.getText().replace("Error:", "").trim()));
     }
 

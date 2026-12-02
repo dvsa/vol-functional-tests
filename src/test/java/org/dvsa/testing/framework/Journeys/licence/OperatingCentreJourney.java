@@ -197,7 +197,7 @@ public class OperatingCentreJourney extends BasePage {
         waitForElementToBePresent(addOperatingCentre);
         waitAndClick(addOperatingCentre, SelectorType.XPATH);
         HashMap<String, String> newOperatingCentreAddress = faker.generateAddress();
-        waitAndClick(enterAddressManually, SelectorType.LINKTEXT);
+        waitAndClick("[data-group='address[searchPostcode]'] p.hint a", SelectorType.CSS);
         world.selfServeUIJourney.addNewAddressDetails(newOperatingCentreAddress, world.createApplication.getPostCodeByTrafficArea(), "address");
         waitAndEnterText(operatingCentreVehicleField, SelectorType.XPATH, numberOfVehicles);
         clickById(confirmOffStreetParkingCheckbox);
