@@ -178,11 +178,11 @@ public class TransportManagerJourney extends BasePage {
             waitAndEnterText("emailAddress", SelectorType.ID, world.DataGenerator.getOperatorUserEmail());
         }
         waitAndEnterText("birthPlace", SelectorType.ID, "Nottingham");
-        waitAndClick("//*[@id=\"lva-transport-manager-details\"]/div/fieldset[2]/fieldset/div[3]/p[2]/a",SelectorType.XPATH);
+        waitAndClick("fieldset[data-group='homeAddress'] .postcode-search p.hint a", SelectorType.CSS);
         waitAndEnterText("homeAddress[addressLine1]", SelectorType.NAME, "1 Test Street");
         waitAndEnterText("homeAddress[town]", SelectorType.NAME, "Nottingham");
         waitAndEnterText("homeAddress[postcode]", SelectorType.NAME, "NG2 3HX");
-        waitAndClick("//*[@id=\"lva-transport-manager-details\"]/div/fieldset[3]/fieldset/div[3]/p[2]/a",SelectorType.XPATH);
+        waitAndClick("fieldset[data-group='workAddress'] .postcode-search p.hint a", SelectorType.CSS);
         waitAndEnterText("workAddress[addressLine1]", SelectorType.NAME, "2 Test Street");
         waitAndEnterText("workAddress[town]", SelectorType.NAME, "Leeds");
         waitAndEnterText("workAddress[postcode]", SelectorType.NAME, "LS9 6NF");
