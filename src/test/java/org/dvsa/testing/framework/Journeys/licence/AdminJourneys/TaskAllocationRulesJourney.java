@@ -35,8 +35,8 @@ public class TaskAllocationRulesJourney extends BasePage {
     public void addTaskAllocationRule() {
         waitAndClick("add", SelectorType.ID);
         selectValueFromDropDown("category", SelectorType.ID, "Application");
-        waitForElementToBeClickable("//input[@class='govuk-radios__input']", SelectorType.XPATH);
-        waitAndClick("(//input[@type='radio'])[3]", SelectorType.XPATH);
+        setLabeledControlSelected(
+                "//input[@name='details[goodsOrPsv]' and @value='na']", SelectorType.XPATH, true);
         selectRandomValueFromDropDown("trafficArea", SelectorType.ID);
         selectDropDownValues();
     }
@@ -73,7 +73,7 @@ public class TaskAllocationRulesJourney extends BasePage {
     }
 
     public void deleteTaskAllocationRule() {
-        waitAndClick("(//input[@type='checkbox'])[2]", SelectorType.XPATH);
+        setLabeledControlSelected("(//tbody//input[@type='checkbox'])[1]", SelectorType.XPATH, true);
         waitAndClick("delete", SelectorType.ID);
         UniversalActions.clickConfirm();
     }

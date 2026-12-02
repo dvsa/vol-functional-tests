@@ -19,7 +19,8 @@ public class SystemMessagesJourney extends BasePage {
         public void addExternalMessage () {
             waitAndClick("//button[@name='action']", SelectorType.XPATH);
             waitForTextToBePresent("Add system message");
-            waitAndClick("(//input[@type='radio'])[2]", SelectorType.XPATH);
+            setLabeledControlSelected(
+                    "//input[@name='details[isInternal]' and @value='N']", SelectorType.XPATH, true);
             waitAndEnterText("description", SelectorType.ID, world.DataGenerator.getRandomWord());
         }
 

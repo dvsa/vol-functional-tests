@@ -49,7 +49,7 @@ public class ContinuationJourney extends BasePage {
         waitAndClick("main", SelectorType.ID);
         waitForTextToBePresent("1 licence(s)");
         refreshPage();
-        waitAndClick("//input[@id='checkall' and @type='checkbox' and @name='checkall' and contains(@class, 'js-visible')]", SelectorType.XPATH);
+        setLabeledControlSelected("input[type='checkbox'][name='checkall']", SelectorType.CSS, true);
         waitAndClick("generate", SelectorType.ID);
         UniversalActions.clickSubmit();
         waitForTextToBePresent("The selected licence(s) have been queued");
