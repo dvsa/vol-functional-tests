@@ -65,8 +65,6 @@ public class TaskAllocation extends BasePage {
 
     public void addTask() {
         generateCompany();
-        waitAndEnterText("search", SelectorType.NAME,   world.applicationDetails.getLicenceNumber());
-        waitAndClick("//input[@name='submit']", SelectorType.XPATH);
         world.internalNavigation.getLicence();
         waitAndClick("Processing", SelectorType.LINKTEXT);
         waitAndClick("create task", SelectorType.ID);

@@ -7,7 +7,11 @@ import org.dvsa.testing.framework.Utils.Generic.UniversalActions;
 import org.dvsa.testing.framework.enums.SelfServeSection;
 import org.dvsa.testing.framework.pageObjects.BasePage;
 import org.dvsa.testing.framework.pageObjects.enums.SelectorType;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.remote.LocalFileDetector;
+import org.openqa.selenium.remote.RemoteWebElement;
 
+import java.time.LocalDate;
 import java.util.HashMap;
 
 
@@ -42,6 +46,33 @@ public class OperatingCentreJourney extends BasePage {
 
     public OperatingCentreJourney(World world) {
         this.world = world;
+    }
+
+    public void addAdvertDetailsForApplication() {
+        waitAndClickByLinkText("Operating centres and authorisation");
+        waitForTextToBePresent("Operating centres and authorisation");
+        waitAndClick("//button[contains(@name, 'table[action][edit]')]", SelectorType.XPATH);
+        waitForTextToBePresent("Operating centre");
+        setLabeledControlSelected(
+                "//input[@name='advertisements[radio]' and @value='adPlaced']", SelectorType.XPATH, true);
+        waitAndEnterText("advertisements[adPlacedContent][adPlacedIn]", SelectorType.NAME, "The Times");
+
+        LocalDate advertDate = LocalDate.now().minusDays(21);
+        HashMap<String, String> dateFields = new HashMap<>();
+        dateFields.put("day", String.valueOf(advertDate.getDayOfMonth()));
+        dateFields.put("month", String.valueOf(advertDate.getMonthValue()));
+        dateFields.put("year", String.valueOf(advertDate.getYear()));
+        enterDateFieldsByPartialId("adPlacedDate", dateFields);
+
+        String advertFile = System.getProperty("user.dir") + "/src/test/resources/newspaperAdvert.jpeg";
+        if (System.getProperty("platform") == null) {
+            waitAndEnterText("//input[@type='file' and contains(@name, 'advert')]", SelectorType.XPATH, advertFile);
+        } else {
+            WebElement fileInput = findElement("//input[@type='file' and contains(@name, 'advert')]", SelectorType.XPATH);
+            ((RemoteWebElement) fileInput).setFileDetector(new LocalFileDetector());
+            fileInput.sendKeys(advertFile);
+        }
+        UniversalActions.clickSubmit();
     }
 
     public void submitOperatingCentreVehicleAuthorisationVariationApplication(String newHGVTotalAuthority, String newLGVTotalAuthority) {

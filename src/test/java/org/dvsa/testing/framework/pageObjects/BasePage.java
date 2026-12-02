@@ -327,6 +327,30 @@ public abstract class BasePage extends DriverUtils {
         throw new RuntimeException("Failed to locate and click checkbox after " + maxRetries + " attempts.");
     }
 
+    protected static void setLabeledControlSelected(String selector, SelectorType selectorType, boolean selected) {
+        By locator = by(selector, selectorType);
+        var wait = new WebDriverWait(getDriver(), ofSeconds(TIME_OUT_SECONDS))
+                .ignoring(StaleElementReferenceException.class)
+                .ignoring(ElementClickInterceptedException.class);
+        wait.until(driver -> {
+            WebElement input = driver.findElement(locator);
+            if (input.isSelected() == selected) {
+                return true;
+            }
+            if (!input.isEnabled()) {
+                return false;
+            }
+            WebElement label = driver.findElement(
+                    By.xpath("//label[@for=" + Quotes.escape(input.getDomAttribute("id")) + "]"));
+            if (!label.isDisplayed()) {
+                return false;
+            }
+            label.click();
+            return true;
+        });
+        wait.until(ExpectedConditions.elementSelectionStateToBe(locator, selected));
+    }
+
     public void selectRandomRadioBtn() {
         var radioButtons = findElements("//tr//*[@type='radio']", SelectorType.XPATH);
         var result = radioButtons.stream().findAny();

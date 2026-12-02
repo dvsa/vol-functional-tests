@@ -134,7 +134,7 @@ public class FeeAndPaymentJourney extends BasePage {
         } while (!isTextPresent("1 Fee") && System.currentTimeMillis() < kickOut);
         selectValueFromDropDown("status", SelectorType.ID, "Current");
         assertTrue(isElementEnabled("//tbody", SelectorType.XPATH));
-        waitAndClick("//tbody/tr/td[7]/input", SelectorType.XPATH);
+        setLabeledControlSelected("(//tbody//input[@type='checkbox'])[1]", SelectorType.XPATH, true);
         waitAndClick("//*[@value='Pay']", SelectorType.XPATH);
         waitForTextToBePresent("Pay fee");
     }
