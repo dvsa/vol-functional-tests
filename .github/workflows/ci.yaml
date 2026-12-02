@@ -2,6 +2,7 @@ name: CI
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, labeled]
 
 permissions:
   contents: read
@@ -50,6 +51,7 @@ jobs:
     uses: ./.github/workflows/docker.yaml
     secrets: inherit
     with:
+      ref: ${{ github.event.pull_request.head.sha }}
       version: ${{ needs.get-version.outputs.vft }}
       push: ${{ contains(github.event.pull_request.labels.*.name, 'test-branch') || false}}
     permissions:

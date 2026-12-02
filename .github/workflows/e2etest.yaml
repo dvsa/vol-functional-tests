@@ -46,6 +46,10 @@ on:
         description: 'AWS Batch Job Definition'
         required: true
         type: string
+      image_sha:
+        description: 'Commit SHA of the functional test image; empty uses the job definition image'
+        required: false
+        type: string
 
 permissions:
   contents: write
@@ -104,13 +108,23 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-maven-
 
+      - name: Register commit-specific Batch job definition
+        if: inputs.image_sha != ''
+        id: branch-definition
+        env:
+          IMAGE_SHA: ${{ inputs.image_sha }}
+          DEFINITION_NAME: vft-branch-${{ github.run_id }}-${{ github.run_attempt }}
+        run: bash .github/scripts/register-branch-job.sh
+
       - name: Submit AWS Batch Job
         id: submit-job
+        env:
+          JOB_DEFINITION: ${{ steps.branch-definition.outputs.job_definition || env.BATCH_JOB_DEFINITION }}
         run: |
           JOB_ID=$(aws batch submit-job \
             --job-name ${{ env.JOB_NAME }} \
             --job-queue ${{ env.BATCH_JOB_QUEUE }} \
-            --job-definition ${{ env.BATCH_JOB_DEFINITION }} \
+            --job-definition "$JOB_DEFINITION" \
             --timeout "attemptDurationSeconds=$(( ${{ inputs.batch_timeout_minutes }} * 60 ))" \
             --container-overrides '{
               "command": [
@@ -199,6 +213,12 @@ jobs:
         run: |
           echo "Workflow was cancelled, terminating AWS Batch job"
           aws batch terminate-job --job-id $JOB_ID --reason "GitHub workflow cancelled"
+
+      - name: Deregister commit-specific Batch job definition
+        if: always() && steps.branch-definition.outputs.job_definition != ''
+        env:
+          JOB_DEFINITION: ${{ steps.branch-definition.outputs.job_definition }}
+        run: aws batch deregister-job-definition --job-definition "$JOB_DEFINITION"
 
   upload-batch-report:
     name: Upload Report to GitHub
