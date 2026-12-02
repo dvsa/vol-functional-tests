@@ -6,7 +6,13 @@ if [[ ! "$IMAGE_SHA" =~ ^[0-9a-f]{40}$ ]]; then
   exit 1
 fi
 
-definition=$(aws batch describe-job-definitions --job-definitions "$BATCH_JOB_DEFINITION" --status ACTIVE \
+definition_name="${BATCH_JOB_DEFINITION##*/}"
+if [[ "$definition_name" == *:* ]]; then
+  definition_selector=(--job-definitions "$BATCH_JOB_DEFINITION")
+else
+  definition_selector=(--job-definition-name "$definition_name")
+fi
+definition=$(aws batch describe-job-definitions "${definition_selector[@]}" --status ACTIVE \
   | jq -e '.jobDefinitions | sort_by(.revision) | last // error("No active Batch job definition found")')
 image=$(jq -er '.containerProperties.image' <<< "$definition")
 if [[ ! "$image" =~ ^([0-9]{12})\.dkr\.ecr\.[a-z0-9-]+\.amazonaws\.com/vol-qa/vft: ]]; then
