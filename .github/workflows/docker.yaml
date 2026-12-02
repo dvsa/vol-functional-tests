@@ -11,7 +11,6 @@ on:
       push:
         type: boolean
         required: true
-        default: false
       is-release:
         type: boolean
         required: false
@@ -67,6 +66,8 @@ jobs:
     runs-on: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.ref || github.sha }}
       - name: Lint Dockerfile with hadolint
         run: |
           docker run --rm -i ghcr.io/hadolint/hadolint:v2.12.0-alpine hadolint - < "${WORKING_DIR}/Dockerfile"
@@ -77,6 +78,11 @@ jobs:
     runs-on: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+      - name: Identify checked-out commit
+        id: commit
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - uses: whelk-io/maven-settings-xml-action@v22
         name: generate runtime settings xml
         with:
@@ -109,10 +115,14 @@ jobs:
           images: |
             ${{ env.REGISTRY }}/vol-qa/vft
             ${{ env.REGISTRY_MIRROR }}/dvsa/vol-qa/vft
+          flavor: |
+            latest=false
           tags: |
-            type=sha,prefix=,format=short
-            type=semver,enable=${{ needs.prepare.outputs.is-release == 'true' }},pattern={{version}},value=${{ needs.prepare.outputs.version }}
-            type=raw,value=latest
+            type=raw,value=sha-${{ steps.commit.outputs.sha }}
+            type=semver,enable=${{ needs.prepare.outputs.is-release == 'true' && github.ref == 'refs/heads/main' }},pattern={{version}},value=${{ needs.prepare.outputs.version }}
+            type=raw,value=latest,enable=${{ needs.prepare.outputs.is-release == 'true' && github.ref == 'refs/heads/main' }}
+          labels: |
+            org.opencontainers.image.revision=${{ steps.commit.outputs.sha }}
 
       - name: Configure AWS credentials
         if: ${{ needs.prepare.outputs.push == 'true' }}
@@ -136,7 +146,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Untag existing latest image in ECR
-        if: ${{ needs.prepare.outputs.push == 'true' }}
+        if: ${{ needs.prepare.outputs.push == 'true' && needs.prepare.outputs.is-release == 'true' && github.ref == 'refs/heads/main' }}
         run: |
           aws ecr batch-delete-image --repository-name vol-qa/vft --image-ids imageTag=latest
 
