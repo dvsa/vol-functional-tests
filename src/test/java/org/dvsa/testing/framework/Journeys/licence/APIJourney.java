@@ -5,13 +5,18 @@ import activesupport.aws.s3.SecretsManager;
 import activesupport.dates.Dates;
 import activesupport.system.Properties;
 import apiCalls.enums.*;
+import apiCalls.Utils.http.RestUtils;
+import io.restassured.response.ValidatableResponse;
 import org.apache.hc.core5.http.HttpException;
+import org.apache.hc.core5.http.HttpStatus;
 import org.dvsa.testing.framework.Injectors.World;
 import org.joda.time.LocalDate;
+import org.dvsa.testing.lib.url.api.ApiUrl;
 import org.dvsa.testing.lib.url.utils.EnvironmentType;
 import org.apache.commons.codec.DecoderException;
 
 import java.util.UUID;
+import java.util.Map;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
@@ -112,6 +117,36 @@ public class APIJourney {
         } finally {
             writeLock.unlock();
         }
+    }
+
+    public void completeKnowledgeAndExperience() throws HttpException {
+        writeLock.lock();
+        try {
+            String applicationId = world.createApplication.getApplicationId();
+            String version = world.createApplication.fetchApplicationInformation(applicationId, "version", null);
+            if (version == null) {
+                throw new IllegalStateException("No version returned for application " + applicationId);
+            }
+            ValidatableResponse response = updateKnowledgeAndExperience(Map.of(
+                    "id", applicationId,
+                    "version", Integer.parseInt(version),
+                    "knowledgeExperienceOlat", "Y"
+            ));
+            int status = response.extract().statusCode();
+            if (status != HttpStatus.SC_OK) {
+                throw new IllegalStateException("Could not complete knowledge and experience for application "
+                        + applicationId + ": status " + status + " body: "
+                        + response.extract().body().asString());
+            }
+        } finally {
+            writeLock.unlock();
+        }
+    }
+
+    protected ValidatableResponse updateKnowledgeAndExperience(Map<String, Object> payload) throws HttpException {
+        String endpoint = ApiUrl.build(env, "application/%s/knowledge-experience/"
+                .formatted(world.createApplication.getApplicationId())).toString();
+        return RestUtils.put(payload, endpoint, world.createApplication.header(UUID.randomUUID().toString()));
     }
 
     public void createSpecialRestrictedApplication() throws HttpException {
