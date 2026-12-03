@@ -128,23 +128,8 @@ public class InterimLicence extends BasePage {
     }
 
     @And("I submit the application with an interim")
-    public void iSubmitTheApplicationWithAnInterim() {
-        //world.selfServeNavigation.navigateToLoginPage();
-        //world.selfServeNavigation.navigateToLogin(world.registerUser.getUserName(), world.registerUser.getEmailAddress());
-        world.selfServeNavigation.navigateToPage("application", SelfServeSection.REVIEW_AND_DECLARATIONS);
-        click("//*[@id='interim[goodsApplicationInterim]']", SelectorType.XPATH);
-        enterText("applicationInterimReason", SelectorType.ID, "Sample Text For Interim");
-        click("//label[@for='declarationsAndUndertakings[signatureVerifyMandate]']", SelectorType.XPATH);
-        waitAndClick("//*[@name='form-actions[sign]']", SelectorType.XPATH);
-        world.govSignInJourney.navigateToGovUkSignIn();
-        world.govSignInJourney.signInGovAccount();
-        waitAndClick("submitAndPay", SelectorType.ID);
-        UniversalActions.clickPay();
-        world.feeAndPaymentJourney.customerPaymentModule();
-        if (isElementPresent("confirm", SelectorType.ID)) {
-            waitAndClick("confirm", SelectorType.ID);
-        }
-        waitForTitleToBePresent("Application overview");
+    public void iSubmitTheApplicationWithAnInterim() throws HttpException {
+        world.submitApplicationJourney.submitApplicationWithInterim();
     }
 
     @When("i view the application interim on internal")
