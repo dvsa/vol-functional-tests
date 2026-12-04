@@ -2,6 +2,7 @@ package org.dvsa.testing.framework.Journeys.permits.pages;
 
 import org.dvsa.testing.framework.Injectors.World;
 import org.dvsa.testing.framework.Journeys.permits.BasePermitJourney;
+import org.dvsa.testing.framework.pageObjects.enums.SelectorType;
 import org.dvsa.testing.framework.pageObjects.external.pages.DeclarationPage;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -24,7 +25,7 @@ public class DeclarationPageJourney extends BasePermitJourney {
     }
 
     public static void hasCheckboxText() {
-        String checkboxText = DeclarationPage.getCheckboxText();
+        String checkboxText = getText("//label[@for='declaration']", SelectorType.XPATH);
         assertEquals("I confirm that I understand the conditions and that the information I have provided is true and correct to the best of my knowledge.", checkboxText);
     }
 

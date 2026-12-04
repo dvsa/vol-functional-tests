@@ -45,7 +45,7 @@ public class SafetyComplianceJourney extends BasePage {
                         + (external ? "Y" : "N") + "']/@id]",
                 SelectorType.XPATH);
         waitAndEnterText("contactDetails[fao]", SelectorType.NAME, safetyInspectorName);
-        waitAndClickByLinkText("Enter the address yourself");
+        waitAndClick("fieldset[data-group='address'] .postcode-search p.hint a", SelectorType.CSS);
         waitAndEnterText("addressLine1", SelectorType.ID, "1 Test Street");
         waitAndEnterText("addressTown", SelectorType.ID, "Nottingham");
         waitAndEnterText("postcode", SelectorType.ID, "NG1 6LP");

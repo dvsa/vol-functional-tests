@@ -21,7 +21,6 @@ public class OperatingCentreJourney extends BasePage {
     private final FakerUtils faker = new FakerUtils();
 
     String editOperatingCentreTitle = "//h1[contains(text(),'Edit operating centre')]";
-    String enterAddressManually = "Enter the address yourself";
     String operatingCentreVehicleField = "//*[@id='noOfVehiclesRequired']";
     String operatingCentreTrailerField = "//*[@id='noOfTrailersRequired']";
     String confirmOffStreetParkingCheckbox = "permission";
@@ -158,7 +157,7 @@ public class OperatingCentreJourney extends BasePage {
         waitForElementToBePresent(addOperatingCentre);
         waitAndClick(addOperatingCentre, SelectorType.XPATH);
         HashMap<String, String> newOperatingCentreAddress = faker.generateAddress();
-        waitAndClick(enterAddressManually,  SelectorType.LINKTEXT);
+        waitAndClick("[data-group='address[searchPostcode]'] p.hint a", SelectorType.CSS);
         world.selfServeUIJourney.addNewAddressDetails(newOperatingCentreAddress, world.createApplication.getPostCodeByTrafficArea(), "address");
         waitAndEnterText(operatingCentreVehicleField, SelectorType.XPATH, vehicles);
         if (world.createApplication.getOperatorType().equals(OperatorType.GOODS.asString())) {
