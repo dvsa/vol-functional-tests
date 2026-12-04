@@ -1,10 +1,12 @@
 package org.dvsa.testing.framework.Journeys.licence;
 
 import activesupport.IllegalBrowserException;
+import org.apache.hc.core5.http.HttpException;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.dvsa.testing.framework.Injectors.World;
 import org.dvsa.testing.framework.Utils.Generic.UniversalActions;
+import org.dvsa.testing.framework.enums.SelfServeSection;
 import org.dvsa.testing.framework.pageObjects.BasePage;
 import org.dvsa.testing.framework.pageObjects.enums.SelectorType;
 import org.openqa.selenium.StaleElementReferenceException;
@@ -130,6 +132,24 @@ public class SubmitApplicationJourney extends BasePage {
         clickById("submitAndPay");
         UniversalActions.clickPay();
         world.feeAndPaymentJourney.customerPaymentModule();
+        waitForTitleToBePresent("Application overview");
+    }
+
+    public void submitApplicationWithInterim() throws HttpException {
+        world.APIJourney.completeKnowledgeAndExperience();
+        world.selfServeNavigation.navigateToPage("application", SelfServeSection.REVIEW_AND_DECLARATIONS);
+        click("//*[@id='interim[goodsApplicationInterim]']", SelectorType.XPATH);
+        enterText("applicationInterimReason", SelectorType.ID, "Sample Text For Interim");
+        click("//label[@for='declarationsAndUndertakings[signatureVerifyMandate]']", SelectorType.XPATH);
+        waitAndClick("//*[@name='form-actions[sign]']", SelectorType.XPATH);
+        world.govSignInJourney.navigateToGovUkSignIn();
+        world.govSignInJourney.signInGovAccount();
+        waitAndClick("submitAndPay", SelectorType.ID);
+        UniversalActions.clickPay();
+        world.feeAndPaymentJourney.customerPaymentModule();
+        if (isElementPresent("confirm", SelectorType.ID)) {
+            waitAndClick("confirm", SelectorType.ID);
+        }
         waitForTitleToBePresent("Application overview");
     }
 
