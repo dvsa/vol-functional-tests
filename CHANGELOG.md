@@ -1,6 +1,14 @@
 # Revision History for the VOL Functional Tests
 
 
+## [4.44.1](https://github.com/dvsa/vol-functional-tests/compare/v4.44.0...v4.44.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* complete knowledge and experience for application fee setup ([4552933](https://github.com/dvsa/vol-functional-tests/commit/4552933fc410bd7bfb80c76d62aac7a1fec9de9c))
+* complete knowledge and experience for application fee setup ([8db19db](https://github.com/dvsa/vol-functional-tests/commit/8db19dbaab86213e49daae02129628c455384b6f))
+
 ## [4.44.0](https://github.com/dvsa/vol-functional-tests/compare/v4.43.0...v4.44.0) (2026-12-03)
 
 
