@@ -8,6 +8,8 @@ import apiCalls.enums.OperatorType;
 import org.dvsa.testing.framework.pageObjects.BasePage;
 import org.dvsa.testing.framework.pageObjects.enums.SelectorType;
 
+import java.util.Map;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -51,6 +53,46 @@ public class SafetyComplianceJourney extends BasePage {
         waitAndEnterText("postcode", SelectorType.ID, "NG1 6LP");
         UniversalActions.clickSubmit();
         waitForTextToBePresent("Safety inspectors");
+    }
+
+    public void updateSafetyAndCompliance(Map<String, String> details) {
+        world.selfServeNavigation.navigateToPage("licence", SelfServeSection.SAFETY_AND_COMPLIANCE);
+        replaceText("licence[safetyInsVehicles]", SelectorType.NAME, details.get("inspection interval"));
+        setLabeledControlSelected("licence[safetyInsVaries]", SelectorType.ID, true);
+        setLabeledControlSelected(
+                "//input[@name='licence[tachographIns]' and @value='tach_external']", SelectorType.XPATH, true);
+        replaceText("licence[tachographInsName]", SelectorType.NAME, details.get("external analysis bureau"));
+        waitAndClick("add", SelectorType.ID);
+        waitForTitleToBePresent("Add safety inspector");
+        setLabeledControlSelected(
+                "//input[@name='data[isExternal]' and @value='N']", SelectorType.XPATH, true);
+        waitAndEnterText("contactDetails[fao]", SelectorType.NAME, details.get("safety inspector"));
+        waitAndClick("fieldset[data-group='address'] .postcode-search p.hint a", SelectorType.CSS);
+        world.selfServeUIJourney.addNewAddressDetails(
+                faker.generateAddress(), world.createApplication.getPostCodeByTrafficArea(), "address");
+        UniversalActions.clickSubmit();
+        waitForTextToBePresent("Safety inspectors");
+        UniversalActions.clickSaveAndReturn();
+    }
+
+    public void verifySafetyAndComplianceChanges(Map<String, String> expectedDetails) {
+        UniversalActions.clickHome();
+        world.selfServeNavigation.navigateToPage("licence", SelfServeSection.SAFETY_AND_COMPLIANCE);
+        assertEquals(expectedDetails.get("inspection interval"),
+                getValue("licence[safetyInsVehicles]", SelectorType.NAME),
+                "The inspection interval should be saved");
+        assertTrue(findElement("licence[safetyInsVaries]", SelectorType.ID).isSelected(),
+                "Varying inspection intervals should remain selected");
+        assertTrue(findElement(
+                        "//input[@name='licence[tachographIns]' and @value='tach_external']", SelectorType.XPATH).isSelected(),
+                "External tachograph analysis should remain selected");
+        assertEquals(expectedDetails.get("external analysis bureau"),
+                getValue("licence[tachographInsName]", SelectorType.NAME),
+                "The external analysis bureau should be saved");
+        assertTrue(isElementPresent(
+                        "//tbody//button[contains(@name,'table[action][edit]') and normalize-space()='"
+                                + expectedDetails.get("safety inspector") + "']", SelectorType.XPATH),
+                "The added safety inspector should be listed");
     }
 
     public void verifySafetyInspectorIsListed(boolean external) {
