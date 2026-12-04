@@ -62,7 +62,7 @@ public class DiscsJourney extends BasePage {
         
         // Click checkbox for this disc first - find by row containing disc number, then checkbox within
         String checkboxXpath = "//table//tr[.//td[contains(text(), '" + lastSelectedDiscNumber + "')]]//input[@type='checkbox' and @name='table[id][]']";
-        waitAndClick(checkboxXpath, SelectorType.XPATH);
+        setLabeledControlSelected(checkboxXpath, SelectorType.XPATH, true);
         
         removeDisc(lastSelectedDiscNumber);
     }
@@ -72,7 +72,7 @@ public class DiscsJourney extends BasePage {
         
         // Click checkbox for this disc first - find by row containing disc number, then checkbox within
         String checkboxXpath = "//table//tr[.//td[contains(text(), '" + lastSelectedDiscNumber + "')]]//input[@type='checkbox' and @name='table[id][]']";
-        waitAndClick(checkboxXpath, SelectorType.XPATH);
+        setLabeledControlSelected(checkboxXpath, SelectorType.XPATH, true);
         
         replaceDisc(lastSelectedDiscNumber);
     }
