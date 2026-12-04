@@ -1,6 +1,14 @@
 # Revision History for the VOL Functional Tests
 
 
+## [4.44.0](https://github.com/dvsa/vol-functional-tests/compare/v4.43.0...v4.44.0) (2026-12-03)
+
+
+### Features
+
+* interim fix ([8e1d0a4](https://github.com/dvsa/vol-functional-tests/commit/8e1d0a4312bc29ae9e7c2247042082eba9cd89fe))
+* interim fix ([8753294](https://github.com/dvsa/vol-functional-tests/commit/87532944e5481395ca2a374d3489dbc72cf497e8))
+
 ## [4.43.0](https://github.com/dvsa/vol-functional-tests/compare/v4.42.1...v4.43.0) (2026-12-02)
 
 
