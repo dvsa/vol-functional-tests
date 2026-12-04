@@ -10,7 +10,6 @@ import org.dvsa.testing.framework.pageObjects.external.pages.CancellationConfirm
 import org.dvsa.testing.framework.pageObjects.external.pages.CancellationPage;
 import org.dvsa.testing.framework.pageObjects.external.pages.SubmittedPage;
 
-import static org.dvsa.testing.framework.pageObjects.external.pages.CancellationPage.clickCancelCheckbox;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
@@ -22,7 +21,7 @@ public class AnnualBilateralCancelPageSteps extends BasePage {
     }
     @When("the checkbox is selected")
     public void theCheckboxIsSelected() {
-        clickCancelCheckbox();
+        world.basePermitJourney.selectCancellationCheckbox();
     }
 
     @Then("I should be taken to cancel confirmation page")

@@ -21,6 +21,7 @@ import org.openqa.selenium.remote.RemoteWebElement;
 
 import java.io.IOException;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import static activesupport.autoITX.AutoITX.initiateAutoItX;
@@ -232,14 +233,47 @@ public class InternalUIJourney extends BasePage {
 
     public void caseWorkerCompleteReviewAndDeclarations() {
         waitAndClickByLinkText("Review and declarations");
-        waitAndClick("//*[@id='declarations[declarationConfirmation]']", SelectorType.XPATH);
+        setLabeledControlSelected(
+                "input[type='checkbox'][name='declarations[declarationConfirmation]']", SelectorType.CSS, true);
         UniversalActions.clickSaveAndContinue();
     }
 
     public void caseWorkerCompleteOverview() {
-        waitAndClick("//*[@id='details[overrideOppositionDate]']", SelectorType.XPATH);
+        setLabeledControlSelected(
+                "input[type='checkbox'][name='details[overrideOppositionDate]']", SelectorType.CSS, true);
         navigate().findElements(By.xpath("//*[contains(@id,'tracking')]/option[2]")).stream().forEach(WebElement::click);
         UniversalActions.clickSaveAndReturn();
+    }
+
+    public void completeTrackingForApplication() {
+        List<WebElement> initialDropdowns = findElements(
+                "//select[contains(@name,'tracking') and contains(@name,'Status')]", SelectorType.XPATH);
+        int dropdownCount = initialDropdowns.size();
+        for (int i = 0; i < dropdownCount; i++) {
+            try {
+                List<WebElement> dropdowns = findElements(
+                        "//select[contains(@name,'tracking') and contains(@name,'Status')]", SelectorType.XPATH);
+                if (i < dropdowns.size()) {
+                    String name = dropdowns.get(i).getAttribute("name");
+                    String xpath = String.format("//select[@name='%s']", name);
+                    selectValueFromDropDown(xpath, SelectorType.XPATH, "Accepted");
+                    waitForElementToBeClickable(xpath, SelectorType.XPATH);
+                }
+            } catch (Exception e) {
+                refreshPage();
+                waitForTextToBePresent("Tracking");
+                List<WebElement> dropdowns = findElements(
+                        "//select[contains(@name,'tracking') and contains(@name,'Status')]", SelectorType.XPATH);
+                if (i < dropdowns.size()) {
+                    String name = dropdowns.get(i).getAttribute("name");
+                    selectValueFromDropDown(
+                            String.format("//select[@name='%s']", name), SelectorType.XPATH, "Accepted");
+                }
+            }
+        }
+        setLabeledControlSelected(
+                "input[type='checkbox'][name='details[overrideOppositionDate]']", SelectorType.CSS, true);
+        UniversalActions.clickSave();
     }
 
     public void createPublicInquiry() {
@@ -382,12 +416,29 @@ public class InternalUIJourney extends BasePage {
 
     public void grantApplicationUnderDelegatedAuthority() {
         waitAndClick("//*[@id='menu-application-decisions-grant']", SelectorType.XPATH);
-        waitAndClick("//input[@id='grant-authority']", SelectorType.XPATH);
+        setLabeledControlSelected(
+                "//input[@name='grant-authority' and @value='grant_authority_dl']", SelectorType.XPATH, true);
         waitAndClick("//button[@id='form-actions[continue-to-grant]']", SelectorType.XPATH);
-        if (isElementPresent("//*[@id='inspection-request-confirm[createInspectionRequest]']", SelectorType.XPATH))
-            waitAndClick("//*[@id='inspection-request-confirm[createInspectionRequest]']", SelectorType.XPATH);
+        if (isElementPresent(
+                "//input[@type='radio' and @name='inspection-request-confirm[createInspectionRequest]']", SelectorType.XPATH)) {
+            setLabeledControlSelected(
+                    "//input[@name='inspection-request-confirm[createInspectionRequest]' and @value='N']",
+                    SelectorType.XPATH, true);
+        }
         click("//*[@id='form-actions[grant]']", SelectorType.XPATH);
         waitForTextToBePresent("The application has been granted");
+    }
+
+    public void grantApplicationByTrafficCommissioner() {
+        waitAndClickByLinkText("Grant application");
+        waitForTextToBePresent("Grant application");
+        setLabeledControlSelected(
+                "//input[@name='grant-authority' and @value='grant_authority_tc']", SelectorType.XPATH, true);
+        waitAndClick("form-actions[continue-to-grant]", SelectorType.ID);
+        setLabeledControlSelected(
+                "//input[@name='inspection-request-confirm[createInspectionRequest]' and @value='N']",
+                SelectorType.XPATH, true);
+        waitAndClick("form-actions[grant]", SelectorType.ID);
     }
 
     public void uploadDocument(String filePath) {

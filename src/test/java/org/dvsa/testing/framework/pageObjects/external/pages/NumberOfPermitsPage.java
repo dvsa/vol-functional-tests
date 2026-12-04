@@ -4,8 +4,13 @@ import activesupport.number.Int;
 import activesupport.string.Str;
 import org.dvsa.testing.framework.pageObjects.BasePage;
 import org.dvsa.testing.framework.pageObjects.enums.SelectorType;
+import org.openqa.selenium.By;
+import org.openqa.selenium.NoSuchElementException;
+import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.ui.WebDriverWait;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
@@ -76,7 +81,13 @@ public class NumberOfPermitsPage extends BasePage {
     }
 
     public static int getMaximumAuthorisedVehicles() {
-        String regex = getText("//p[contains(@class,'hint')]", SelectorType.XPATH);
+        String regex = new WebDriverWait(getDriver(), Duration.ofSeconds(WAIT_TIME_SECONDS))
+                .ignoring(NoSuchElementException.class)
+                .ignoring(StaleElementReferenceException.class)
+                .until(driver -> {
+                    String hint = driver.findElement(By.xpath("//p[contains(@class,'hint')]")).getText();
+                    return hint.isBlank() ? null : hint;
+                });
         return Integer.parseInt(Str.find("\\d+", regex).get());
     }
 

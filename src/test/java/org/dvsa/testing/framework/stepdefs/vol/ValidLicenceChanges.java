@@ -2,6 +2,7 @@ package org.dvsa.testing.framework.stepdefs.vol;
 
 import activesupport.driver.Browser;
 import activesupport.faker.FakerUtils;
+import io.cucumber.datatable.DataTable;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
@@ -31,8 +32,6 @@ public class ValidLicenceChanges extends BasePage {
     String secondaryPhoneNumber = "0800 001 067";
     String email = "tester@testersAA.com";
     String transportConsultantName = "Harold Hastings";
-    String externalAnalysisBureau = "Test Company";
-    String safetyInspector = "Test Inspector";
 
     FakerUtils faker = new FakerUtils();
 
@@ -210,31 +209,14 @@ public class ValidLicenceChanges extends BasePage {
         assertEquals(7, rows.size(), "The number of rows in the table should be 7");    }
 
     @When("i make changes to the safety and compliance page")
-    public void iMakeChangesToTheSafetyAndCompliancePage() {
-        world.selfServeNavigation.navigateToPage("licence", SelfServeSection.SAFETY_AND_COMPLIANCE);
-        replaceText("//*[@id='licence[safetyInsVehicles]']", SelectorType.XPATH, "6");
-        click("//*[@id='licence[safetyInsVaries]']", SelectorType.XPATH);
-        click("//*[contains(@value,'tach_external')]", SelectorType.XPATH);
-        waitAndEnterText("//*[@id='licence[tachographInsName]']", SelectorType.XPATH, externalAnalysisBureau);
-        click("//*[@id='add']", SelectorType.XPATH);
-        click("//*[contains(text(),'An owner or employee')]", SelectorType.XPATH);
-        waitAndEnterText("//*[@id='contactDetails[fao]']", SelectorType.XPATH, safetyInspector);
-        waitAndClickByLinkText("Enter the address yourself");
-        world.selfServeUIJourney.addNewAddressDetails(newAddress, world.createApplication.getPostCodeByTrafficArea(), "address");
-        UniversalActions.clickSubmit();
-        waitForTextToBePresent("Safety inspectors");
-        UniversalActions.clickSaveAndReturn();
+    public void iMakeChangesToTheSafetyAndCompliancePage(DataTable details) {
+        world.safetyComplianceJourney.updateSafetyAndCompliance(details.asMap(String.class, String.class));
     }
 
     @Then("the changes to the safety and compliance page are made")
-    public void theChangesToTheSafetyAndCompliancePageAreMade() {
-          UniversalActions.clickHome();
-        world.selfServeNavigation.navigateToPage("licence", SelfServeSection.SAFETY_AND_COMPLIANCE);
-        assertEquals("6", getValue("//*[@id='licence[safetyInsVehicles]']", SelectorType.XPATH));
-        assertTrue(Browser.navigate().findElement(By.xpath("//*[@id='licence[safetyInsVaries]']")).isSelected());
-        assertTrue(Browser.navigate().findElement(By.xpath("//*[contains(@value,'tach_external')]")).isSelected());
-        assertEquals(getValue("//*[@id='licence[tachographInsName]']", SelectorType.XPATH), externalAnalysisBureau);
-        checkForFullMatch(safetyInspector);
+    public void theChangesToTheSafetyAndCompliancePageAreMade(DataTable expectedDetails) {
+        world.safetyComplianceJourney.verifySafetyAndComplianceChanges(
+                expectedDetails.asMap(String.class, String.class));
     }
 
     @Then("i cannot make changes to the business details page")

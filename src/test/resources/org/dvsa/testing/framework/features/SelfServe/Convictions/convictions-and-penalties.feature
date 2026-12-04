@@ -11,7 +11,7 @@ Feature: Application convictions and penalties declarations
       | data[title]        | Choose title                               |
       | data[forename]     | Enter first name                           |
       | data[familyName]   | Enter last name                            |
-      | dob_day            | Enter date of conviction                   |
+      | dob_day            | Enter Date of conviction                   |
       | data[categoryText] | Enter a value for the field: "Offence"     |
       | data[notes]        | Please give details about the offence      |
       | data[courtFpn]     | Provide the name of the court you attended |

@@ -55,7 +55,7 @@ public class SelfServeUIJourney extends BasePage {
             findSelectAllRadioButtonsByValue("N");
             waitAndEnterText("fields[organisationName]", SelectorType.ID, faker.generateCompanyName());
             waitAndClick("//*[contains(text(),'Limited')]", SelectorType.XPATH);
-            click("termsAgreed", SelectorType.ID);
+            agreeToTerms();
             UniversalActions.clickSubmit();
         } else {
             operatorCreatesAccount();
@@ -93,7 +93,7 @@ public class SelfServeUIJourney extends BasePage {
         waitAndEnterText("familyName", SelectorType.ID, world.DataGenerator.getConsultantFamilyName());
         waitAndEnterText("fields[emailAddress]", SelectorType.ID, world.DataGenerator.getConsultantUserEmail());
         waitAndEnterText("fields[emailConfirm]", SelectorType.ID, world.DataGenerator.getConsultantUserEmail());
-        click("termsAgreed", SelectorType.ID);
+        agreeToTerms();
         UniversalActions.clickSubmit();
     }
 
@@ -106,9 +106,19 @@ public class SelfServeUIJourney extends BasePage {
         waitAndEnterText("fields[organisationName]", SelectorType.ID, faker.generateCompanyName());
         waitAndClick("//*[contains(text(),'Limited')]", SelectorType.XPATH);
         if (isElementPresent("termsAgreed", SelectorType.ID)){
-            click("termsAgreed", SelectorType.ID);
+            agreeToTerms();
         }
         UniversalActions.clickSubmit();
+    }
+
+    public void agreeToTerms() {
+        WebElement checkbox = new WebDriverWait(getDriver(), Duration.ofSeconds(30))
+                .until(ExpectedConditions.presenceOfElementLocated(By.id("termsAgreed")));
+        assertTrue(checkbox.isEnabled(), "Terms and conditions checkbox is disabled");
+        if (!checkbox.isSelected()) {
+            javaScriptExecutor("arguments[0].click();", checkbox);
+        }
+        assertTrue(checkbox.isSelected(), "Terms and conditions checkbox was not selected");
     }
 
     public void resetSelfServePassword() {
@@ -247,7 +257,7 @@ public class SelfServeUIJourney extends BasePage {
         else
             world.createApplication.setVehicleType(VehicleType.MIXED_FLEET.asString());
         UniversalActions.clickSaveAndReturn();
-        if (!getCurrentUrl().contains("#validationSummary"))
+        if (!isElementPresent("//*[contains(concat(' ', normalize-space(@class), ' '), ' govuk-error-summary ')]", SelectorType.XPATH))
             world.createApplication.setApplicationId(returnNthNumberSequenceInString(navigate().getCurrentUrl(), 1));
     }
 

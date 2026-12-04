@@ -41,4 +41,10 @@ Feature: Self Serve users can make changes to their valid licence.
   @update-safety
   Scenario: A self serve user changes their safety and compliance
     When i make changes to the safety and compliance page
+      | inspection interval      | 6              |
+      | external analysis bureau | Test Company   |
+      | safety inspector         | Test Inspector |
     Then the changes to the safety and compliance page are made
+      | inspection interval      | 6              |
+      | external analysis bureau | Test Company   |
+      | safety inspector         | Test Inspector |
