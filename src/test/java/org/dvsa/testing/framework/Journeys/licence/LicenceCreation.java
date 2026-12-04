@@ -5,6 +5,7 @@ import org.dvsa.testing.framework.Injectors.World;
 import apiCalls.enums.*;
 import org.openqa.selenium.InvalidArgumentException;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
@@ -59,6 +60,29 @@ public class LicenceCreation {
             createApplication(operatorType, licenceType);
         } finally {
             lock.unlock();
+        }
+    }
+
+    public synchronized void createApplicationsInTrafficAreas(String operatorType, String licenceType, String region,
+                                                             List<String> trafficAreas) throws HttpException {
+        world.createApplication.setNiFlag(region.equalsIgnoreCase("NI") ? "Y" : "N");
+        world.APIJourney.registerAndGetUserDetails(UserType.EXTERNAL.asString());
+
+        for (String area : trafficAreas) {
+            lock.lock();
+            try {
+                TrafficArea trafficArea = TrafficArea.valueOf(area.toUpperCase(Locale.ROOT));
+                createApplicationWithTrafficArea(operatorType, licenceType, trafficArea);
+                world.APIJourney.completeKnowledgeAndExperience();
+            } catch (IllegalArgumentException e) {
+                System.err.println("Invalid TrafficArea: " + area);
+                throw e;
+            } catch (HttpException e) {
+                System.err.println("HTTP Exception: " + e.getMessage());
+                throw e;
+            } finally {
+                lock.unlock();
+            }
         }
     }
 
