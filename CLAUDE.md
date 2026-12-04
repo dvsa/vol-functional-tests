@@ -53,6 +53,8 @@ public void verifyValidationErrorsAreDisplayed(Map<String, String> expectedError
 
 ## Test-writing conventions
 
+- **Do not create standalone Java test classes unless explicitly requested.** This includes JUnit/TestNG `*Test.java` or `*Tests.java` classes for journeys, page objects, or helpers, and tests using mocked/proxy WebDrivers or synthetic DOM fixtures. A request to fix a selector or failing Cucumber step is not permission to add these classes.
+- **Validate within the existing Cucumber suite.** Reuse relevant scenarios and compile with `mvn clean test-compile` for locator/step fixes. Keep any requested new functional coverage in feature files, thin step definitions, and journeys; do not add a separate unit-test harness.
 - **Action then assert.** Scenarios must perform the real action on the page (add, edit, upload, save, etc.) and assert the outcome. Do not write "page loads" or "button is present" only tests.
 - **Do not guess selectors.** If the DOM for a page or state (including error states) is unknown, ask for the HTML and URL from the target environment before writing locators.
 - **Prefer stable locators:** `id`, then `name`, then text-based XPath. Note that some VOL pages reuse ids across sections (e.g. `addressLine1`, `postcode` in the Addresses form), so use `name` there.
