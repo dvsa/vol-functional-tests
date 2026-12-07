@@ -2,6 +2,7 @@ package org.dvsa.testing.framework.stepdefs.vol;
 
 import org.dvsa.testing.framework.Injectors.World;
 import apiCalls.enums.VehicleType;
+import io.cucumber.datatable.DataTable;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import io.cucumber.java.en.And;
@@ -11,8 +12,6 @@ import org.dvsa.testing.framework.enums.SelfServeSection;
 import org.dvsa.testing.framework.pageObjects.BasePage;
 import org.dvsa.testing.framework.pageObjects.enums.SelectorType;
 
-import static activesupport.driver.Browser.navigate;
-import static org.dvsa.testing.framework.Utils.Generic.GenericUtils.returnNthNumberSequenceInString;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -77,27 +76,10 @@ public class TrafficAreas extends BasePage {
     }
 
     @When("i apply for a new {string} lgv only application and enter a postcode in the North West of England")
-    public void iApplyForANewGoodsStandardInternationalApplicationAndEnterAPostcodeInTheNorthWestOfEngland(String GBOrNI) {
-        waitAndClickByLinkText("Apply for a new licence");
-        world.typeOfLicenceJourney.chooseGBOrNI(GBOrNI);
-        clickByXPath("//input[@value='lcat_gv']");
-        clickByXPath("//input[@value='ltyp_si']");
-        clickByXPath("//input[@value='app_veh_type_lgv']");
-        clickByXPath("//*[@id='lgv-declaration-confirmation']");
-        UniversalActions.clickSaveAndContinue();
-        waitForTitleToBePresent("Apply for a new licence");
-        world.createApplication.setApplicationId(returnNthNumberSequenceInString(navigate().getCurrentUrl(), 1));
-        world.createApplication.setVehicleType(VehicleType.LGV_ONLY_FLEET.asString());
-        waitAndClickByLinkText("Business type");
-        UniversalActions.clickSaveAndContinue();
-        UniversalActions.clickSaveAndContinue();
-        waitAndClickByLinkText("Enter the address yourself");
-        waitAndEnterText("addressLine1", SelectorType.ID,"1 Test Street");
-        waitAndEnterText("addressTown", SelectorType.ID, "Nottingham");
-        waitAndEnterText("postcode", SelectorType.ID, "M11 1DF");
-        waitAndEnterText("phone_primary", SelectorType.ID, "01158410220");
-        waitAndEnterText("email", SelectorType.ID, world.DataGenerator.getOperatorUserEmail());
-        UniversalActions.clickSaveAndContinue();
+    public void iApplyForANewGoodsStandardInternationalApplicationAndEnterAPostcodeInTheNorthWestOfEngland(
+            String region, DataTable addressDetails) {
+        world.selfServeUIJourney.applyForLgvOnlyLicenceWithCorrespondenceAddress(
+                region, addressDetails.asMap(String.class, String.class));
     }
 
     @Then("the traffic area is set as North West of England")

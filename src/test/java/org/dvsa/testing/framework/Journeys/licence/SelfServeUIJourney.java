@@ -24,6 +24,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.HashMap;
+import java.util.Map;
 import java.util.Set;
 
 import static activesupport.driver.Browser.navigate;
@@ -270,6 +271,29 @@ public class SelfServeUIJourney extends BasePage {
         }
         else {
         replaceText(String.format("//*[contains(@name,'%s[postcode]')]", typeOfAddress), SelectorType.XPATH, postcodeMatchingTrafficArea);}
+    }
+
+    public void applyForLgvOnlyLicenceWithCorrespondenceAddress(String region, Map<String, String> addressDetails) {
+        waitAndClickByLinkText("Apply for a new licence");
+        world.typeOfLicenceJourney.chooseGBOrNI(region);
+        clickByXPath("//input[@value='lcat_gv']");
+        clickByXPath("//input[@value='ltyp_si']");
+        clickByXPath("//input[@value='app_veh_type_lgv']");
+        clickByXPath("//*[@id='lgv-declaration-confirmation']");
+        UniversalActions.clickSaveAndContinue();
+        waitForTitleToBePresent("Apply for a new licence");
+        world.createApplication.setApplicationId(returnNthNumberSequenceInString(navigate().getCurrentUrl(), 1));
+        world.createApplication.setVehicleType(VehicleType.LGV_ONLY_FLEET.asString());
+        waitAndClickByLinkText("Business type");
+        UniversalActions.clickSaveAndContinue();
+        UniversalActions.clickSaveAndContinue();
+        waitAndClick("fieldset[data-group='correspondence_address'] .postcode-search p.hint a", SelectorType.CSS);
+        waitAndEnterText("correspondence_address[addressLine1]", SelectorType.NAME, addressDetails.get("address line 1"));
+        waitAndEnterText("correspondence_address[town]", SelectorType.NAME, addressDetails.get("town"));
+        waitAndEnterText("correspondence_address[postcode]", SelectorType.NAME, addressDetails.get("postcode"));
+        waitAndEnterText("contact[phone_primary]", SelectorType.NAME, addressDetails.get("phone"));
+        waitAndEnterText("contact[email]", SelectorType.NAME, world.DataGenerator.getOperatorUserEmail());
+        UniversalActions.clickSaveAndContinue();
     }
 
     public void checkAddressDetails(HashMap<String, String> address, String postcode, String typeOfAddress) {

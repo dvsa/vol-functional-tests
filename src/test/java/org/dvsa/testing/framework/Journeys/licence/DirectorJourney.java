@@ -14,6 +14,7 @@ import org.openqa.selenium.WebElement;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import static org.hamcrest.Matchers.greaterThan;
 import static org.junit.jupiter.api.Assertions.*;
@@ -120,6 +121,42 @@ public class DirectorJourney extends BasePage {
                         + "[.//input[@name='data[question]']]//p[contains(@class,'govuk-error-message')]",
                 SelectorType.XPATH).replace("Error:", "").trim(),
                 "The conviction declaration should show its inline error");
+    }
+
+    public void submitEmptyDirectorDetails() {
+        waitAndClick("//button[@name='table[action]']", SelectorType.XPATH);
+        UniversalActions.clickSaveAndContinue();
+        waitForElementToBePresent("//*[contains(concat(' ', normalize-space(@class), ' '), ' govuk-error-summary ')]");
+    }
+
+    public void verifyDirectorRequiredFields(Map<String, String> expectedErrors) {
+        assertEquals(expectedErrors.size(),
+                findElements(".govuk-error-summary__list a", SelectorType.CSS).size(),
+                "The summary should contain each required director field error");
+        assertEquals(expectedErrors.size(),
+                findElements("#lic-people .govuk-error-message", SelectorType.CSS).size(),
+                "Each required director field should show an inline error");
+        expectedErrors.forEach((field, expectedError) -> {
+            assertEquals(expectedError,
+                    getText(".govuk-error-summary__list a[href='#" + field + "']", SelectorType.CSS),
+                    "Summary error for " + field);
+            assertEquals(expectedError,
+                    getText((field.equals("dob_day") ? "dob" : field) + "-error", SelectorType.ID)
+                            .replace("Error:", "").trim(),
+                    "Inline error for " + field);
+        });
+    }
+
+    public void verifyFinancialHistoryRequiredFields(List<String> expectedErrors) {
+        List<String> summaryErrors = findElements(".govuk-error-summary__list a", SelectorType.CSS)
+                .stream().map(WebElement::getText).toList();
+        assertEquals(expectedErrors, summaryErrors,
+                "The financial history summary should contain each required-field error");
+
+        List<String> inlineErrors = findElements(".govuk-error-message", SelectorType.CSS)
+                .stream().map(error -> error.getText().replace("Error:", "").trim()).toList();
+        assertEquals(expectedErrors, inlineErrors,
+                "The financial history fields should display their inline errors");
     }
 
     public void verifyInvalidDateOfBirthValidation(String expectedError) {

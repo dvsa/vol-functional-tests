@@ -85,7 +85,7 @@ public class NiApplicationJourney extends BasePage {
         assertFalse(originalOperatingCentres.contains(details.get("postcode")),
                 "The rejected postcode must not already be in the operating centre list");
         waitAndClick("//*[@id='add']", SelectorType.XPATH);
-        waitAndClickByLinkText("Enter the address yourself");
+        waitAndClick("[data-group='address[searchPostcode]'] p.hint a", SelectorType.CSS);
         replaceText("addressLine1", SelectorType.ID, details.get("address line 1"));
         replaceText("addressTown", SelectorType.ID, details.get("town"));
         replaceText("postcode", SelectorType.ID, details.get("postcode"));

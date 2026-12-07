@@ -1,6 +1,7 @@
 package org.dvsa.testing.framework.stepdefs.vol;
 
 import activesupport.IllegalBrowserException;
+import io.cucumber.datatable.DataTable;
 import org.apache.hc.core5.http.HttpException;
 import org.dvsa.testing.framework.Injectors.World;
 import io.cucumber.java.en.Given;
@@ -125,9 +126,7 @@ public class DirectorVariation extends BasePage {
 
     @When("I begin adding a director but submit empty fields")
     public void iBeginAddingADirectorButSubmitEmptyFields() {
-        clickByXPath(directorJourney.addButton);
-        UniversalActions.clickSaveAndContinue();
-        waitForTextToBePresent(directorJourney.validationTitle);
+        world.directorJourney.submitEmptyDirectorDetails();
     }
 
     @When("I submit the empty page")
@@ -137,18 +136,8 @@ public class DirectorVariation extends BasePage {
     }
 
     @Then("the add a director page empty field validation should appear")
-    public void theAddADirectorPageEmptyFieldValidationShouldAppear() {
-        List<WebElement> listOfSummaryErrors = findElements(directorJourney.listOfSummaryErrors, SelectorType.XPATH);
-        assertEquals(directorJourney.titleValidation, listOfSummaryErrors.get(0).getText());
-        assertEquals(directorJourney.firstNameValidation, listOfSummaryErrors.get(1).getText());
-        assertEquals(directorJourney.lastNameValidation, listOfSummaryErrors.get(2).getText());
-        assertEquals(directorJourney.dateOfBirthEmptyFieldValidation, listOfSummaryErrors.get(3).getText());
-
-        List<WebElement> listOfInlineErrors = findElements(directorJourney.listOfInlineErrors, SelectorType.XPATH);
-        assertEquals(directorJourney.titleValidation, listOfInlineErrors.get(0).getText().replace("Error:", "").trim());
-        assertEquals(directorJourney.firstNameValidation, listOfInlineErrors.get(1).getText().replace("Error:", "").trim());
-        assertEquals(directorJourney.lastNameValidation, listOfInlineErrors.get(2).getText().replace("Error:", "").trim());
-        assertEquals(directorJourney.dateOfBirthEmptyFieldValidation, listOfInlineErrors.get(3).getText().replace("Error:", "").trim());
+    public void theAddADirectorPageEmptyFieldValidationShouldAppear(DataTable expectedErrors) {
+        world.directorJourney.verifyDirectorRequiredFields(expectedErrors.asMap(String.class, String.class));
     }
 
     @When("I wrongly fill in and submit the add a director page")
@@ -177,20 +166,8 @@ public class DirectorVariation extends BasePage {
     }
 
     @Then("the director financial history page empty field validation should appear")
-    public void theDirectorFinancialHistoryPageEmptyFieldValidationShouldAppear() {
-        List<WebElement> listOfSummaryErrors = findElements(directorJourney.listOfSummaryErrors, SelectorType.XPATH);
-        assertEquals(directorJourney.bankruptcyValidation, listOfSummaryErrors.get(0).getText());
-        assertEquals(directorJourney.liquidationValidation, listOfSummaryErrors.get(1).getText());
-        assertEquals(directorJourney.receivershipValidation, listOfSummaryErrors.get(2).getText());
-        assertEquals(directorJourney.administrationValidation, listOfSummaryErrors.get(3).getText());
-        assertEquals(directorJourney.disqualifiedValidation, listOfSummaryErrors.get(4).getText());
-
-        List<WebElement> listOfInlineErrors = findElements(directorJourney.listOfInlineErrors, SelectorType.XPATH);
-        assertEquals(directorJourney.bankruptcyValidation, listOfInlineErrors.get(0).getText().replace("Error:", "").trim());
-        assertEquals(directorJourney.liquidationValidation, listOfInlineErrors.get(1).getText().replace("Error:", "").trim());
-        assertEquals(directorJourney.receivershipValidation, listOfInlineErrors.get(2).getText().replace("Error:", "").trim());
-        assertEquals(directorJourney.administrationValidation, listOfInlineErrors.get(3).getText().replace("Error:", "").trim());
-        assertEquals(directorJourney.disqualifiedValidation, listOfInlineErrors.get(4).getText().replace("Error:", "").trim());
+    public void theDirectorFinancialHistoryPageEmptyFieldValidationShouldAppear(DataTable expectedErrors) {
+        world.directorJourney.verifyFinancialHistoryRequiredFields(expectedErrors.asList(String.class));
     }
 
     @Then("the director convictions and penalties page empty field validation should appear")
