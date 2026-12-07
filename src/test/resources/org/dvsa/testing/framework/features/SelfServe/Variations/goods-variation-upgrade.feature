@@ -16,4 +16,5 @@ Feature: Goods variation upgrade with interim
     When i upgrade my licence type to Standard National
     And i complete the required five sections
     And i request an interim authority on the "variation"
+      | reason | I request an interim |
     Then the upgrade variation and interim are submitted
