@@ -11,7 +11,7 @@ Feature: When applying for a licence or variation in the same traffic area as a 
       | address line 1 | 1 Test Street |
       | town           | Nottingham    |
       | postcode       | M11 1DF       |
-      | phone          | 01158410220   |
+      | phone          | 01632960000   |
     Then the traffic area is set as North West of England
     And a licence already exists in this traffic area error appears when I complete the page
 
@@ -21,7 +21,7 @@ Feature: When applying for a licence or variation in the same traffic area as a 
       | address line 1 | 1 Test Street |
       | town           | Nottingham    |
       | postcode       | M11 1DF       |
-      | phone          | 01158410220   |
+      | phone          | 01632960000   |
     Then the traffic area is set as North West of England
     And a licence already exists in this traffic area error appears when I complete the page
 
@@ -31,6 +31,6 @@ Feature: When applying for a licence or variation in the same traffic area as a 
       | address line 1 | 1 Test Street |
       | town           | Nottingham    |
       | postcode       | M11 1DF       |
-      | phone          | 01158410220   |
+      | phone          | 01632960000   |
     Then the traffic area is set as North West of England
     And a licence already exists in this traffic area error does not appear when I complete the page
