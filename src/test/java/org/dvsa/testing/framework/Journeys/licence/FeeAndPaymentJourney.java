@@ -6,8 +6,10 @@ import org.dvsa.testing.framework.Utils.Generic.UniversalActions;
 import org.dvsa.testing.framework.pageObjects.BasePage;
 import org.dvsa.testing.framework.pageObjects.enums.SelectorType;
 import org.jetbrains.annotations.NotNull;
+import org.openqa.selenium.WebElement;
 
 import java.util.HashMap;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -27,6 +29,19 @@ public class FeeAndPaymentJourney extends BasePage {
         selectValueFromDropDown("fee-details[feeType]", SelectorType.NAME, feeType);
         waitAndEnterText("amount", SelectorType.ID, amount);
         UniversalActions.clickSubmit();
+    }
+
+    public void payGrantFees() {
+        waitAndClickByLinkText("Fees");
+        waitAndClick("//label[@for=//input[@type='checkbox' and @name='checkall']/@id]", SelectorType.XPATH);
+        waitAndClick("pay", SelectorType.ID);
+
+        List<WebElement> feeAmountElements = findElements("td[data-heading='Fee amount']", SelectorType.CSS);
+        double totalFeeAmount = 0.0;
+        for (WebElement feeElement : feeAmountElements) {
+            totalFeeAmount += Double.parseDouble(feeElement.getText().replace("£", "").trim());
+        }
+        payFee(String.format("%.2f", totalFeeAmount), "cash");
     }
 
     public void payFee(String amount, @NotNull String paymentMethod) {
@@ -97,6 +112,20 @@ public class FeeAndPaymentJourney extends BasePage {
     }
 
 
+    public void selectOutstandingFeesForPayment() {
+        setLabeledControlSelected("//form[contains(@class,'table__form')]//input[@name='checkall']",
+                SelectorType.XPATH, true);
+        waitAndClick("pay", SelectorType.ID);
+        waitForElementToBePresent("//form[@id='fee_payment']");
+    }
+
+    public void paySelectedFeesByCard() {
+        waitForElementToBePresent("//form[@id='fee_payment']");
+        selectValueFromDropDown("details[paymentType]", SelectorType.NAME, "Card Payment");
+        waitAndClick("form-actions[pay]", SelectorType.ID);
+        customerPaymentModule();
+    }
+
     public void selectFeeById(String feeNumber) {
         do {
             //nothing
@@ -119,7 +148,7 @@ public class FeeAndPaymentJourney extends BasePage {
         } while (!isTextPresent("1 Fee") && System.currentTimeMillis() < kickOut);
         selectValueFromDropDown("status", SelectorType.ID, "Current");
         assertTrue(isElementEnabled("//tbody", SelectorType.XPATH));
-        waitAndClick("//tbody/tr/td[7]/input", SelectorType.XPATH);
+        setLabeledControlSelected("(//tbody//input[@type='checkbox'])[1]", SelectorType.XPATH, true);
         waitAndClick("//*[@value='Pay']", SelectorType.XPATH);
         waitForTextToBePresent("Pay fee");
     }

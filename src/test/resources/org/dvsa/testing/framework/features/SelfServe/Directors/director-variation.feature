@@ -58,17 +58,26 @@ Feature: Add a director variation
   Scenario: Add a director page validation (empty fields)
     When I begin adding a director but submit empty fields
     Then the add a director page empty field validation should appear
+      | title      | Select an option for: "Title" |
+      | forename   | Enter first name             |
+      | familyname | Enter last name              |
+      | dob_day    | Enter Date of Birth          |
 
   @ss_regression @directors-validations-2
   Scenario: Add a director page validation (incorrect information)
     When I wrongly fill in and submit the add a director page
-    Then the add a director page incorrect value validation should appear
+    Then the add a director page incorrect value validation should show "Date of Birth must be a real date"
 
   @ss_regression @directors-validations
   Scenario: Director financial history page validation
     And I begin adding a new director and their details
     When I submit the empty page
     Then the director financial history page empty field validation should appear
+      | Bankruptcy: Choose an option     |
+      | Liquidation: Choose an option    |
+      | Receivership: Choose an option   |
+      | Administration: Choose an option |
+      | Disqualified: Choose an option   |
 
   @ss_regression
   @directors-validations @director-conviction-declaration-required @vol763
@@ -86,7 +95,7 @@ Feature: Add a director variation
       | data[title]        | Choose title                              |
       | data[forename]     | Enter first name                          |
       | data[familyName]   | Enter last name                           |
-      | dob_day            | Enter date of conviction                  |
+      | dob_day            | Enter Date of conviction                  |
       | data[categoryText] | Enter a value for the field: "Offence"    |
       | data[notes]        | Please give details about the offence     |
       | data[courtFpn]     | Provide the name of the court you attended |

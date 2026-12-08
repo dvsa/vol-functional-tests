@@ -249,7 +249,7 @@ public class InternalNavigation extends BasePage {
         String firstDocLink = "//table//tbody//tr[1]//td//a[not(contains(@class,'js-modal-ajax'))]";
         waitForElementToBePresent(firstDocLink);
         lastRelinkedDocumentDescription = getText(firstDocLink, SelectorType.XPATH).trim();
-        waitAndClick("//table//tbody//tr[1]//input[@type='checkbox']", SelectorType.XPATH);
+        setLabeledControlSelected("//table//tbody//tr[1]//input[@type='checkbox']", SelectorType.XPATH, true);
         waitAndClick(
                 "//button[normalize-space()='Relink'] | //a[normalize-space()='Relink']",
                 SelectorType.XPATH);
@@ -441,7 +441,7 @@ public class InternalNavigation extends BasePage {
         javaScriptExecutor(
                 "var el = document.getElementById('toTmId');"
                         + " if (el) { el.dispatchEvent(new Event('blur', {bubbles: true})); }");
-        waitAndClick("//input[@type='checkbox' and @id='confirm']", SelectorType.XPATH);
+        setLabeledControlSelected("confirm", SelectorType.ID, true);
         clickModalSubmit();
         if (waitForElementToBePresentSafely(
                 "//form[@id='generic-confirmation']//button[@name='form-actions[submit]']", 15)) {
@@ -907,12 +907,12 @@ public class InternalNavigation extends BasePage {
         enterDateParts("requestDate", requestDate);
         enterDateParts("decisionDate", decisionDate);
         waitAndSelectValueFromDropDown("//select[@id='fields[outcome]']", SelectorType.XPATH, opts.outcome);
-        if (opts.dvsaNotified) {
-            waitAndClick("//input[@type='checkbox' and @id='fields[dvsaNotified]']", SelectorType.XPATH);
-        }
+        setLabeledControlSelected(
+                "input[type='checkbox'][name='fields[dvsaNotified]']", SelectorType.CSS, opts.dvsaNotified);
         waitAndEnterText("//textarea[@id='fields[notes]']", SelectorType.XPATH, notes);
         if (opts.withdrawn) {
-            waitAndClick("//input[@type='checkbox' and @id='fields[isWithdrawn]']", SelectorType.XPATH);
+            setLabeledControlSelected(
+                    "input[type='checkbox'][name='fields[isWithdrawn]']", SelectorType.CSS, true);
             enterDateParts("withdrawnDate", withdrawnDate);
         }
 

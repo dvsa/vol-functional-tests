@@ -14,6 +14,7 @@ import org.openqa.selenium.WebElement;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import static org.hamcrest.Matchers.greaterThan;
 import static org.junit.jupiter.api.Assertions.*;
@@ -42,7 +43,6 @@ public class DirectorJourney extends BasePage {
     public String lastDirectorRemovedMessage = "Last director removed";
 
     public String internalDirectorTask = "//a[text()='Add director(s)']";
-    public String internalUrgentCheckboxLabel = "//div[4]/label";
     public String GVPeopleChangeSnapshot = "GV81";
     public String PSVPeopleChangeSnapshot = "PSV431";
 
@@ -105,7 +105,7 @@ public class DirectorJourney extends BasePage {
 
     public void submitEmptyDirectorConvictionDeclaration() {
         UniversalActions.clickSaveAndContinue();
-        waitForElementToBePresent("//*[@id='validationSummary']");
+        waitForElementToBePresent("//*[contains(concat(' ', normalize-space(@class), ' '), ' govuk-error-summary ')]");
     }
 
     public void verifyDirectorConvictionDeclarationRequired(String expectedError) {
@@ -115,12 +115,59 @@ public class DirectorJourney extends BasePage {
                 "Yes should remain unselected");
         assertFalse(findElement("//input[@name='data[question]' and @value='N']", SelectorType.XPATH).isSelected(),
                 "No should remain unselected");
-        assertEquals(expectedError, getText("//*[@id='validationSummary']//a[@href='#data[question]']", SelectorType.XPATH),
+        assertEquals(expectedError, getText("//*[contains(concat(' ', normalize-space(@class), ' '), ' govuk-error-summary ')]//a[@href='#data[question]']", SelectorType.XPATH),
                 "The validation summary should identify the conviction declaration");
         assertEquals(expectedError, getText("//div[contains(@class,'validation-wrapper')]"
                         + "[.//input[@name='data[question]']]//p[contains(@class,'govuk-error-message')]",
                 SelectorType.XPATH).replace("Error:", "").trim(),
                 "The conviction declaration should show its inline error");
+    }
+
+    public void submitEmptyDirectorDetails() {
+        waitAndClick("//button[@name='table[action]']", SelectorType.XPATH);
+        UniversalActions.clickSaveAndContinue();
+        waitForElementToBePresent("//*[contains(concat(' ', normalize-space(@class), ' '), ' govuk-error-summary ')]");
+    }
+
+    public void verifyDirectorRequiredFields(Map<String, String> expectedErrors) {
+        assertEquals(expectedErrors.size(),
+                findElements(".govuk-error-summary__list a", SelectorType.CSS).size(),
+                "The summary should contain each required director field error");
+        assertEquals(expectedErrors.size(),
+                findElements("#lic-people .govuk-error-message", SelectorType.CSS).size(),
+                "Each required director field should show an inline error");
+        expectedErrors.forEach((field, expectedError) -> {
+            assertEquals(expectedError,
+                    getText(".govuk-error-summary__list a[href='#" + field + "']", SelectorType.CSS),
+                    "Summary error for " + field);
+            assertEquals(expectedError,
+                    getText((field.equals("dob_day") ? "dob" : field) + "-error", SelectorType.ID)
+                            .replace("Error:", "").trim(),
+                    "Inline error for " + field);
+        });
+    }
+
+    public void verifyFinancialHistoryRequiredFields(List<String> expectedErrors) {
+        List<String> summaryErrors = findElements(".govuk-error-summary__list a", SelectorType.CSS)
+                .stream().map(WebElement::getText).toList();
+        assertEquals(expectedErrors, summaryErrors,
+                "The financial history summary should contain each required-field error");
+
+        List<String> inlineErrors = findElements(".govuk-error-message", SelectorType.CSS)
+                .stream().map(error -> error.getText().replace("Error:", "").trim()).toList();
+        assertEquals(expectedErrors, inlineErrors,
+                "The financial history fields should display their inline errors");
+    }
+
+    public void verifyInvalidDateOfBirthValidation(String expectedError) {
+        List<WebElement> summaryErrors = findElements(
+                ".govuk-error-summary__list a[href='#dob_day']", SelectorType.CSS);
+        assertEquals(1, summaryErrors.size(), "The error summary should report the invalid date of birth once");
+        summaryErrors.forEach(error -> assertEquals(expectedError, error.getText()));
+
+        List<WebElement> inlineErrors = findElements("#dob-error.govuk-error-message", SelectorType.CSS);
+        assertEquals(1, inlineErrors.size(), "The date of birth should show one inline error");
+        inlineErrors.forEach(error -> assertEquals(expectedError, error.getText().replace("Error:", "").trim()));
     }
 
     public void addPersonDetails() {
@@ -214,13 +261,13 @@ public class DirectorJourney extends BasePage {
     }
 
     public void assertTaskCheckBoxSelected() {
-        String isSelected = findElement(world.directorJourney.internalUrgentCheckboxLabel, SelectorType.XPATH, 30).getAttribute("class");
-        assertEquals("selected", isSelected);
+        assertTrue(findElement("details[urgent]", SelectorType.ID, 30).isSelected(),
+                "The urgent task checkbox should be selected");
     }
 
     public void assertTaskCheckBoxUnselected() {
-        String isSelected = findElement(world.directorJourney.internalUrgentCheckboxLabel, SelectorType.XPATH, 30).getAttribute("class");
-        assertEquals("", isSelected);
+        assertFalse(findElement("details[urgent]", SelectorType.ID, 30).isSelected(),
+                "The urgent task checkbox should not be selected");
     }
 
     public void assertDirectorCount(int count) {

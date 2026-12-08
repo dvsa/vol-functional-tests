@@ -16,6 +16,7 @@ import java.io.IOException;
 import java.util.List;
 
 import static org.dvsa.testing.framework.Utils.Generic.UniversalActions.clickContinue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class SubmitApplicationJourney extends BasePage {
     public World world;
@@ -138,7 +139,8 @@ public class SubmitApplicationJourney extends BasePage {
     public void submitApplicationWithInterim() throws HttpException {
         world.APIJourney.completeKnowledgeAndExperience();
         world.selfServeNavigation.navigateToPage("application", SelfServeSection.REVIEW_AND_DECLARATIONS);
-        click("//*[@id='interim[goodsApplicationInterim]']", SelectorType.XPATH);
+        setLabeledControlSelected(
+                "//input[@name='interim[goodsApplicationInterim]' and @value='Y']", SelectorType.XPATH, true);
         enterText("applicationInterimReason", SelectorType.ID, "Sample Text For Interim");
         click("//label[@for='declarationsAndUndertakings[signatureVerifyMandate]']", SelectorType.XPATH);
         waitAndClick("//*[@name='form-actions[sign]']", SelectorType.XPATH);
@@ -151,6 +153,30 @@ public class SubmitApplicationJourney extends BasePage {
             waitAndClick("confirm", SelectorType.ID);
         }
         waitForTitleToBePresent("Application overview");
+    }
+
+    public void requestInterimAuthority(String applicationType, String reason) {
+        world.selfServeNavigation.navigateToPage(applicationType, SelfServeSection.REVIEW_AND_DECLARATIONS);
+        setLabeledControlSelected(
+                "declarationsAndUndertakings[declarationConfirmation]", SelectorType.ID, true);
+        setLabeledControlSelected(
+                "//input[@name='interim[goodsApplicationInterim]' and @value='Y']", SelectorType.XPATH, true);
+        if (isElementPresent(
+                "//input[@type='radio' and @value='N' and contains(@name, 'noTmConfirmation')]", SelectorType.XPATH)) {
+            setLabeledControlSelected(
+                    "//input[@type='radio' and @value='N' and contains(@name, 'noTmConfirmation')]",
+                    SelectorType.XPATH, true);
+        }
+        waitAndEnterText("applicationInterimReason", SelectorType.ID, reason);
+        waitAndClick("submit", SelectorType.ID);
+    }
+
+    public void verifyInterimAuthorityAvailability(String applicationType, String offerText, boolean expected) {
+        world.selfServeNavigation.navigateToPage(applicationType, SelfServeSection.REVIEW_AND_DECLARATIONS);
+        assertEquals(expected, isTextPresent(offerText), "The interim offer should match the application eligibility");
+        assertEquals(expected,
+                isElementPresent("//input[@name='interim[goodsApplicationInterim]' and @value='Y']", SelectorType.XPATH),
+                "The interim Yes option should match the application eligibility");
     }
 
     private void chooseLicenceType(String licenceType) {

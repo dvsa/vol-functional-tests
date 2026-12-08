@@ -40,7 +40,8 @@ public class InternalInterimJourney extends BasePage {
 
     public void removeInterimRequest() {
         waitAndClickByLinkText("Interim details");
-        waitAndClick("requested[interimRequested]", SelectorType.ID);
+        setLabeledControlSelected(
+                "//input[@name='requested[interimRequested]' and @value='N']", SelectorType.XPATH, true);
         waitAndClick("form-actions[save]", SelectorType.ID);
         waitForTextToBePresent("Interim details saved");
     }

@@ -55,10 +55,6 @@ public class DeclarationPage extends BasePermitPage {
         return !isElementPresent(DeclarationCheckBox + "/ancestor::label[contains(@class, 'selected')]", SelectorType.XPATH);
     }
 
-    public static String getCheckboxText() {
-        return getText("//label[@class='form-control form-control--checkbox form-control--advanced']", SelectorType.XPATH);
-    }
-
     public static boolean isWarningTextPresent() {
         return isElementPresent("//strong[@class='govuk-warning-text__text']", SelectorType.XPATH);
     }

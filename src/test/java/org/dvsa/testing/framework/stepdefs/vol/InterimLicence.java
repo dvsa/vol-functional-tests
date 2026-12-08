@@ -3,6 +3,7 @@ package org.dvsa.testing.framework.stepdefs.vol;
 import org.apache.hc.core5.http.HttpException;
 import org.dvsa.testing.framework.Injectors.World;
 import activesupport.dates.Dates;
+import io.cucumber.datatable.DataTable;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
@@ -36,7 +37,6 @@ public class InterimLicence extends BasePage {
     private static final String interimGrantModalHeading = "Are you sure you want to grant this interim?";
     private static final String interimGrantConfirmation = "The interim has been granted and a fee request letter has been generated";
     private final String interimOfferText = "Do you want to apply for authority to operate whilst your full application is considered?";
-    private final String interimRadioYes = "//*[@id='interim[goodsApplicationInterim]']";
     private final World world;
 
     public InterimLicence(World world) { this.world = world; }
@@ -260,27 +260,17 @@ public class InterimLicence extends BasePage {
 
     @Then("i can request an interim on the {string}")
     public void iCanRequestAnInterim(String applicationType) {
-        world.selfServeNavigation.navigateToPage(applicationType, SelfServeSection.REVIEW_AND_DECLARATIONS);
-        assertTrue(isTextPresent(interimOfferText));
-        assertTrue(isElementPresent(interimRadioYes, SelectorType.XPATH));
+        world.submitApplicationJourney.verifyInterimAuthorityAvailability(applicationType, interimOfferText, true);
     }
 
     @Then("i cannot request an interim on the {string}")
     public void iCannotRequestAnInterim(String applicationType) {
-        world.selfServeNavigation.navigateToPage(applicationType, SelfServeSection.REVIEW_AND_DECLARATIONS);
-        assertFalse(isTextPresent(interimOfferText));
-        assertFalse(isElementPresent(interimRadioYes, SelectorType.XPATH));
+        world.submitApplicationJourney.verifyInterimAuthorityAvailability(applicationType, interimOfferText, false);
     }
 
     @And("i request an interim authority on the {string}")
-    public void iRequestAnInterimAuthority(String applicationType) {
-        world.selfServeNavigation.navigateToPage(applicationType, SelfServeSection.REVIEW_AND_DECLARATIONS);
-        click("(//input[@name='declarationsAndUndertakings[declarationConfirmation]'])[2]", SelectorType.XPATH);
-        click(interimRadioYes, SelectorType.XPATH);
-        if (isElementPresent("//input[@type='radio' and @value='N' and contains(@name, 'noTmConfirmation')]", SelectorType.XPATH)) {
-            clickByXPath("//input[@type='radio' and @value='N' and contains(@name, 'noTmConfirmation')]");
-        }
-        waitAndEnterText("applicationInterimReason", SelectorType.ID, "I request an interim");
-        waitAndClick("submit", SelectorType.ID);
+    public void iRequestAnInterimAuthority(String applicationType, DataTable details) {
+        world.submitApplicationJourney.requestInterimAuthority(
+                applicationType, details.asMap(String.class, String.class).get("reason"));
     }
 }

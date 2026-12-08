@@ -16,7 +16,7 @@
 
         <!-- DVSA Internal Libraries -->
         <active-support.version>2.26.1</active-support.version>
-        <api-calls.version>4.6.0</api-calls.version>
+        <api-calls.version>4.7.0</api-calls.version>
         <accessibility-ai.version>3.0.1</accessibility-ai.version>
 
         <!-- Testing Framework - Cucumber & JUnit -->
