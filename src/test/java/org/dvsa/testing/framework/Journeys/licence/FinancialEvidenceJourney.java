@@ -110,7 +110,9 @@ public class FinancialEvidenceJourney extends BasePage {
     int getFinancialValueFromPage() {
         String valueInPounds = new WebDriverWait(getDriver(), Duration.ofSeconds(WAIT_TIME_SECONDS))
                 .until(ExpectedConditions.visibilityOfElementLocated(
-                        By.xpath("//div[contains(@class,'info-box')]//h2[contains(.,'£')]")))
+                        By.xpath("//div[contains(@class,'info-box')]"
+                                + "//*[self::h2 or (self::p and contains(concat(' ', normalize-space(@class), ' '),"
+                                + " ' govuk-heading-l '))][contains(.,'£')]")))
                 .getText();
         return Integer.parseInt(valueInPounds.replaceAll("[^\\d.]", ""));
     }

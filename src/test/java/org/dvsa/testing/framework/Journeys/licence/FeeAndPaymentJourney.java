@@ -112,6 +112,20 @@ public class FeeAndPaymentJourney extends BasePage {
     }
 
 
+    public void selectOutstandingFeesForPayment() {
+        setLabeledControlSelected("//form[contains(@class,'table__form')]//input[@name='checkall']",
+                SelectorType.XPATH, true);
+        waitAndClick("pay", SelectorType.ID);
+        waitForElementToBePresent("//form[@id='fee_payment']");
+    }
+
+    public void paySelectedFeesByCard() {
+        waitForElementToBePresent("//form[@id='fee_payment']");
+        selectValueFromDropDown("details[paymentType]", SelectorType.NAME, "Card Payment");
+        waitAndClick("form-actions[pay]", SelectorType.ID);
+        customerPaymentModule();
+    }
+
     public void selectFeeById(String feeNumber) {
         do {
             //nothing

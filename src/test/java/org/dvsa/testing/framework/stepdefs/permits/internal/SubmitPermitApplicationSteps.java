@@ -8,7 +8,6 @@ import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import org.dvsa.testing.framework.Journeys.permits.pages.LicenceDetailsPageJourney;
-import org.dvsa.testing.framework.Journeys.permits.pages.NumberOfPermitsPageJourney;
 import org.dvsa.testing.framework.enums.Duration;
 import org.dvsa.testing.framework.enums.PermitType;
 import org.dvsa.testing.framework.pageObjects.BasePage;
@@ -38,15 +37,15 @@ public class SubmitPermitApplicationSteps extends BasePage{
     }
     @When("I apply for an ECMT APGG Euro5 or Euro 6 application")
     public void iApplyForAnECMTAPGGEuro5OrEuro6Application() {
-        completeInternalECMTApplication(PermitType.ECMT_ANNUAL, true);
+        world.irhpPageJourney.completeInternalEcmtApplication(PermitType.ECMT_ANNUAL, true);
     }
     @When("I apply for an ECMT permit application without selecting Euro emissions checkbox")
     public void iApplyForAnECMTPermitApplicationWithoutSelectingEuroEmissionsCheckbox() {
-        completeInternalECMTApplication(PermitType.ECMT_ANNUAL, false);
+        world.irhpPageJourney.completeInternalEcmtApplication(PermitType.ECMT_ANNUAL, false);
     }
     @When("I apply for a short term APGG Euro5 or Euro 6 application")
     public void iApplyForAShortTermAPGGEuro5OrEuro6Application() {
-        completeInternalECMTApplication(PermitType.SHORT_TERM_ECMT, true);
+        world.irhpPageJourney.completeInternalEcmtApplication(PermitType.SHORT_TERM_ECMT, true);
     }
     @When("I am in application details page, I should see application is in UC status")
     public void iAmInApplicationDetailsPageIShouldSeeApplicationIsInUCStatus() {
@@ -55,14 +54,7 @@ public class SubmitPermitApplicationSteps extends BasePage{
     }
     @When("I Grant and pay issue fee on Internal")
     public void iGrantAndPayIssueFeeOnInternal() {
-        waitAndClick("//tbody/tr/td/a", SelectorType.XPATH);
-        grantApplication();
-        continueButton();
-        viewApplication();
-        permitsSelectFeeTab();
-        selectApplication();
-        selectCardPayment();
-        world.feeAndPaymentJourney.customerPaymentModule();
+        world.irhpPageJourney.grantApplicationAndPayIssueFee();
     }
     @When("I am in Docs and attachments page, I should see the snapshot generate successfully")
     public void iAmInDocsAndAttachmentsPageIShouldSeeTheSnapshotGenerateSuccessfully() {
@@ -152,7 +144,7 @@ public class SubmitPermitApplicationSteps extends BasePage{
     //Submit Application
     @When("I select application to pay")
     public void iSelectApplicationToPay() {
-        IrhpPermitsApplyPage.selectApplication();
+        world.feeAndPaymentJourney.selectOutstandingFeesForPayment();
     }
 
     @When("I pay fee for application")
@@ -205,55 +197,17 @@ public class SubmitPermitApplicationSteps extends BasePage{
     //checking cabotage validation
     @When("I have not declared not to undertake cabotage in internal")
     public void iHaveNotDeclaredNotToUndertakeCabotageInInternal() {
-        waitAndClick("//label[contains(text(),'I confirm that I will not undertake cabotage journ')]", SelectorType.XPATH);
+        world.irhpPageJourney.leaveCabotageUnconfirmed();
     }
 
     //checking declaration page validation
     @When("declaration checkbox is not selected in internal")
     public void declarationCheckboxIsNotSelectedInInternal() {
-        completeInternalECMTApplicationUntilDeclaration(PermitType.ECMT_ANNUAL, true);
+        world.irhpPageJourney.completeInternalEcmtApplicationUntilDeclaration(PermitType.ECMT_ANNUAL, true);
     }
 
     @Then("I should not see submit button on the application page")
     public void iShouldNotSeeSubmitButtonOnTheApplicationPage() {
         assertTrue(IrhpPermitsApplyPage.submitButtonNotExists());
-    }
-
-
-    public void completeInternalECMTApplication(PermitType ECMTType, boolean euro6Compliance) {
-        completeInternalECMTApplicationUntilDeclaration(ECMTType, euro6Compliance);
-        declare(true);
-
-        //Save application
-        saveIRHP();
-    }
-    public void completeInternalECMTApplicationUntilDeclaration(PermitType ECMTType, boolean euro6Compliance) {
-        LicenceDetailsPageJourney.clickIRHPTab();
-
-        //apply application
-        untilOnPage();
-        world.irhpPageJourney.completeModal(ECMTType);
-        int numberOfPermits = Int.random(1, 5);
-
-        //Fill application
-        waitForTextToBePresent("Edit");
-        assertTrue(isPath("/licence/\\d+/irhp-application/edit/\\d+/"));
-        emissionRadioSelectNew();
-        needECMTPermit();
-        cabotageEligibility();
-        certificatesRequired();
-        restrictedCountriesNo();
-        isEuro6Compliant(euro6Compliance);
-
-        if (ECMTType == PermitType.ECMT_ANNUAL) {
-            emissionRadioSelect();
-            permitsQuantityEcmtAPGGInternal(numberOfPermits);
-
-        } else if (ECMTType == PermitType.SHORT_TERM_ECMT) {
-            numberOfPermitsShortTermAPSG(numberOfPermits);
-            datePermitNeededShortTermApgg();
-        }
-
-        NumberOfPermitsPageJourney.setNumberOfPermits(numberOfPermits);
     }
 }

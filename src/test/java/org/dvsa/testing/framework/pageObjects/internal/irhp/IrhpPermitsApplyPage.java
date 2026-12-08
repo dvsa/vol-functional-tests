@@ -189,13 +189,6 @@ public class IrhpPermitsApplyPage extends BaseDetailsPage {
         scrollAndClick(continueButton, SelectorType.XPATH);
     }
 
-    public static void selectApplication() {
-        String payButton = "//button[@id='pay']";
-        scrollAndClick("//input[@id='checkall']",SelectorType.XPATH);
-        untilElementIsPresent(payButton, SelectorType.XPATH, Duration.LONG, TimeUnit.SECONDS);
-        scrollAndClick(payButton, SelectorType.XPATH);
-    }
-
     public static void selectCardPayment() {
         waitForElementToBePresent("//div[@class='modal__content']//form[@id='fee_payment']");
         String paymentMethod = "//select[@id='details[paymentType]']";
