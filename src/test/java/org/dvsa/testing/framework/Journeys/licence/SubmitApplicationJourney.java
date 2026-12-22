@@ -72,6 +72,7 @@ public class SubmitApplicationJourney extends BasePage {
             if (isElementPresent("add", SelectorType.ID)) {
                 world.directorJourney.addDirectorWithNoFinancialHistoryConvictionsOrPenalties(true);
             }
+            world.directorJourney.explainDirectorsNotFromCompaniesHouse();
             UniversalActions.clickSaveAndContinue();
         }
         //operating centre

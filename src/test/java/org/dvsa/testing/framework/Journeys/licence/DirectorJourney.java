@@ -89,6 +89,12 @@ public class DirectorJourney extends BasePage {
         }
 
 
+    public void explainDirectorsNotFromCompaniesHouse() {
+        if (isTitlePresent("Directors", 5) && isElementPresent("peopleCompaniesHouseDetails", SelectorType.ID)) {
+            waitAndEnterText("peopleCompaniesHouseDetails", SelectorType.ID, "Directors added by the automated tests");
+        }
+    }
+
     public void addDirectorDetails() {
         personDetails();
         UniversalActions.clickSaveAndContinue();

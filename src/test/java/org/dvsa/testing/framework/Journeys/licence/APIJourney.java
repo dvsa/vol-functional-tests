@@ -85,6 +85,7 @@ public class APIJourney {
             world.createApplication.addBusinessDetails();
             world.createApplication.addAddressDetails();
             world.createApplication.addDirectors();
+            explainPeopleNotFromCompaniesHouse();
             world.createApplication.submitTaxiPhv();
             if (!world.licenceCreation.isLGVOnlyLicence())
                 world.createApplication.addOperatingCentre();
@@ -149,6 +150,40 @@ public class APIJourney {
         return RestUtils.put(payload, endpoint, world.createApplication.header(UUID.randomUUID().toString()));
     }
 
+    public void explainPeopleNotFromCompaniesHouse() throws HttpException {
+        writeLock.lock();
+        try {
+            String applicationId = world.createApplication.getApplicationId();
+            if (!isCompaniesHouseExplanationRequired(applicationId)) {
+                return;
+            }
+            ValidatableResponse response = updatePeopleCompaniesHouseDetails(Map.of(
+                    "id", applicationId,
+                    "details", "Directors added by the automated tests"
+            ));
+            int status = response.extract().statusCode();
+            if (status != HttpStatus.SC_OK) {
+                throw new IllegalStateException("Could not explain the people not from Companies House for application "
+                        + applicationId + ": status " + status + " body: "
+                        + response.extract().body().asString());
+            }
+        } finally {
+            writeLock.unlock();
+        }
+    }
+
+    protected boolean isCompaniesHouseExplanationRequired(String applicationId) throws HttpException {
+        String endpoint = ApiUrl.build(env, "application/%s/people/".formatted(applicationId)).toString();
+        return Boolean.parseBoolean(world.createApplication.retrieveAPIData(
+                endpoint, "companiesHouseExplanationRequired", "false", UUID.randomUUID().toString()));
+    }
+
+    protected ValidatableResponse updatePeopleCompaniesHouseDetails(Map<String, Object> payload) throws HttpException {
+        String endpoint = ApiUrl.build(env, "application/%s/people/companies-house-details/"
+                .formatted(world.createApplication.getApplicationId())).toString();
+        return RestUtils.put(payload, endpoint, world.createApplication.header(UUID.randomUUID().toString()));
+    }
+
     public void createSpecialRestrictedApplication() throws HttpException {
         writeLock.lock();
         try {
@@ -157,6 +192,7 @@ public class APIJourney {
             world.createApplication.addBusinessDetails();
             world.createApplication.addAddressDetails();
             world.createApplication.addDirectors();
+            explainPeopleNotFromCompaniesHouse();
             world.createApplication.submitTaxiPhv();
         } finally {
             writeLock.unlock();
@@ -181,6 +217,7 @@ public class APIJourney {
             world.createApplication.addBusinessDetails();
             world.createApplication.addAddressDetails();
             world.createApplication.addDirectors();
+            explainPeopleNotFromCompaniesHouse();
             world.createApplication.addOperatingCentre();
             world.createApplication.updateOperatingCentre();
             world.createApplication.addFinancialEvidence();
