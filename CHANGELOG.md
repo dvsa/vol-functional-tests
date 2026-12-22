@@ -1,6 +1,15 @@
 # Revision History for the VOL Functional Tests
 
 
+## [4.44.2](https://github.com/dvsa/vol-functional-tests/compare/v4.44.1...v4.44.2) (2026-12-22)
+
+
+### Bug Fixes
+
+* bump jackson pins to clear SNYK-JAVA-COMFASTERXMLJACKSONCORE-24426171 and SNYK-JAVA-TOOLSJACKSONCORE-24426172 ([42f9fa7](https://github.com/dvsa/vol-functional-tests/commit/42f9fa703d75fd428c67a01d997580cc0e41f485))
+* companies house ([80f8adf](https://github.com/dvsa/vol-functional-tests/commit/80f8adf6ce590578bcb95f277285cb1b9934f70b))
+* companies house ([535b380](https://github.com/dvsa/vol-functional-tests/commit/535b3800be851deee446b4c7de8e503755e8e4fc))
+
 ## [4.44.1](https://github.com/dvsa/vol-functional-tests/compare/v4.44.0...v4.44.1) (2026-12-04)
 
 
