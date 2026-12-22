@@ -15,8 +15,8 @@
         <jvmMemory>4000</jvmMemory>
 
         <!-- DVSA Internal Libraries -->
-        <active-support.version>2.26.1</active-support.version>
-        <api-calls.version>4.6.0</api-calls.version>
+        <active-support.version>2.27.1</active-support.version>
+        <api-calls.version>4.7.1</api-calls.version>
         <accessibility-ai.version>3.0.1</accessibility-ai.version>
 
         <!-- Testing Framework - Cucumber & JUnit -->
@@ -42,8 +42,8 @@
 
         <!-- Network Dependencies -->
         <netty.version>4.1.136.Final</netty.version>
-        <jackson2.version>2.22.4</jackson2.version>
-        <jackson3.version>3.2.4</jackson3.version>
+        <jackson2.version>2.23.1</jackson2.version>
+        <jackson3.version>3.3.1</jackson3.version>
 
         <!-- Maven Plugins -->
         <maven.compiler.version>3.13.0</maven.compiler.version>
