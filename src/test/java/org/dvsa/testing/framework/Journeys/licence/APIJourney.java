@@ -83,7 +83,7 @@ public class APIJourney {
             world.createApplication.startApplication();
             world.createApplication.addBusinessType();
             world.createApplication.addBusinessDetails();
-            ApplicationAddressSetup.save(world.createApplication, env);
+            world.applicationAddressSetup.save(world.createApplication, env);
             world.createApplication.addDirectors();
             world.createApplication.submitTaxiPhv();
             if (!world.licenceCreation.isLGVOnlyLicence())
@@ -155,7 +155,7 @@ public class APIJourney {
             world.createApplication.startApplication();
             world.createApplication.addBusinessType();
             world.createApplication.addBusinessDetails();
-            ApplicationAddressSetup.save(world.createApplication, env);
+            world.applicationAddressSetup.save(world.createApplication, env);
             world.createApplication.addDirectors();
             world.createApplication.submitTaxiPhv();
         } finally {
@@ -179,7 +179,7 @@ public class APIJourney {
             world.createApplication.startApplication();
             world.createApplication.addBusinessType();
             world.createApplication.addBusinessDetails();
-            ApplicationAddressSetup.save(world.createApplication, env);
+            world.applicationAddressSetup.save(world.createApplication, env);
             world.createApplication.addDirectors();
             world.createApplication.addOperatingCentre();
             world.createApplication.updateOperatingCentre();

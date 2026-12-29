@@ -35,6 +35,7 @@ public class Initialisation {
         world.formattedStrings = new FormattedStrings(world);
         world.licenceCreation = new LicenceCreation(world);
         world.genericUtils = new GenericUtils(world);
+        world.applicationAddressSetup = new ApplicationAddressSetup();
         world.APIJourney = new APIJourney(world);
         world.continuationJourney = new ContinuationJourney(world);
         world.busRegistrationJourney = new BusRegistrationJourney(world);

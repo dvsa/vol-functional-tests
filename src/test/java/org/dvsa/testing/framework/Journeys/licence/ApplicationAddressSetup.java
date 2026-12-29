@@ -15,11 +15,8 @@ import org.dvsa.testing.framework.Utils.Generic.DataGenerator;
 import org.dvsa.testing.lib.url.api.ApiUrl;
 import org.dvsa.testing.lib.url.utils.EnvironmentType;
 
-final class ApplicationAddressSetup {
-    private ApplicationAddressSetup() {
-    }
-
-    static void save(CreateApplication application, EnvironmentType env) throws HttpException {
+public final class ApplicationAddressSetup {
+    public void save(CreateApplication application, EnvironmentType env) throws HttpException {
         String endpoint = ApiUrl.build(env, "application/%s/addresses/".formatted(application.getApplicationId())).toString();
         Utils.checkHTTPStatusCode(
                 RestUtils.put(payload(application), endpoint, new Headers().getApiHeader()), HttpStatus.SC_OK);
