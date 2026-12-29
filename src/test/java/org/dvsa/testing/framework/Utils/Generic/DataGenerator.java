@@ -8,7 +8,15 @@ import com.thedeanda.lorem.Lorem;
 import com.thedeanda.lorem.LoremIpsum;
 import org.dvsa.testing.framework.pageObjects.BasePage;
 
+import java.util.Locale;
+import java.util.concurrent.ThreadLocalRandom;
+
 public class DataGenerator extends BasePage {
+
+    public static String generateSmsNumber() {
+        // Ofcom's reserved mobile drama range is accepted by the application's validator.
+        return String.format(Locale.ROOT, "07700900%03d", ThreadLocalRandom.current().nextInt(1000));
+    }
 
     private World world;
     private String operatorUser;

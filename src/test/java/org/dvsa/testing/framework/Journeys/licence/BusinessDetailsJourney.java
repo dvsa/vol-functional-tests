@@ -49,7 +49,7 @@ public class BusinessDetailsJourney extends BasePage {
             waitAndSelectByIndex("//*[@id='selectAddress1']", SelectorType.XPATH, 1);
         }
         waitAndEnterText("contact[phone_primary]", SelectorType.NAME, "07123456780");
-        world.addressesJourney.provideSmsNumberIfMissing("07700 900123");
+        world.addressesJourney.provideSmsNumberIfMissing();
         waitAndEnterText("contact[email]", SelectorType.NAME, faker.bothify("????????##@volTest.org"));
     }
 

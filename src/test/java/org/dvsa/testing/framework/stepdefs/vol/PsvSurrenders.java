@@ -71,7 +71,7 @@ public class PsvSurrenders extends BasePage {
         waitForTitleToBePresent("Addresses");
         findElement("addressTown", SelectorType.ID, 5).clear();
         waitAndEnterText("addressTown", SelectorType.ID, world.surrenderJourney.getUpdatedTown());
-        world.addressesJourney.provideSmsNumberIfMissing("07700 900123");
+        world.addressesJourney.provideSmsNumberIfMissing();
         UniversalActions.clickSaveAndReturn();
         waitForTitleToBePresent("Review your contact information");
     }

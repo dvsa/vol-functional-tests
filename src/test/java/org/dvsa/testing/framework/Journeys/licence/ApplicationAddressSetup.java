@@ -11,6 +11,7 @@ import apiCalls.actions.CreateApplication;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import org.apache.hc.core5.http.HttpException;
 import org.apache.hc.core5.http.HttpStatus;
+import org.dvsa.testing.framework.Utils.Generic.DataGenerator;
 import org.dvsa.testing.lib.url.api.ApiUrl;
 import org.dvsa.testing.lib.url.utils.EnvironmentType;
 
@@ -25,7 +26,7 @@ final class ApplicationAddressSetup {
     }
 
     static ApplicationAddressBuilder payload(CreateApplication application) {
-        ContactDetailsBuilder contact = new SmsContactDetails()
+        ContactDetailsBuilder contact = new SmsContactDetails(DataGenerator.generateSmsNumber())
                 .withPhoneNumber(application.getPhoneNumber())
                 .withEmailAddress(application.getOrganisationEmailAddress());
         AddressBuilder correspondence = new AddressBuilder()
@@ -69,9 +70,15 @@ final class ApplicationAddressSetup {
     }
 
     private static class SmsContactDetails extends ContactDetailsBuilder {
+        private final String smsNumber;
+
+        private SmsContactDetails(String smsNumber) {
+            this.smsNumber = smsNumber;
+        }
+
         @JsonProperty("phone_sms")
         public String getSmsNumber() {
-            return "07700 900123";
+            return smsNumber;
         }
     }
 }
