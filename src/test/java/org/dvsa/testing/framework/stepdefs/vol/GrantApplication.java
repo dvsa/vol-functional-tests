@@ -75,12 +75,7 @@ public class GrantApplication extends BasePage {
         waitAndClickByLinkText("Review and declarations");
         waitAndClick("declarations[declarationConfirmation]", SelectorType.ID);
         UniversalActions.clickSaveAndReturn();
-        waitAndClickByLinkText("Grant application");
-        waitForTextToBePresent("Grant application");
-        waitAndClick("//*[@value='grant_authority_tc']", SelectorType.XPATH);
-        waitAndClick("form-actions[continue-to-grant]", SelectorType.ID);
-        waitAndClick("//*[@value='N']", SelectorType.XPATH);
-        waitAndClick("form-actions[grant]", SelectorType.ID);
+        world.internalUIJourney.grantApplicationByTrafficCommissioner();
     }
 
     @Then("I pay the grant fee")
@@ -102,18 +97,9 @@ public class GrantApplication extends BasePage {
         world.feeAndPaymentJourney.payFee(totalFeeAmountString, "cash");
     }
 
-    private void grantingTheApplication() {
-        waitAndClickByLinkText("Grant application");
-        waitForTextToBePresent("Grant application");
-        waitAndClick("//*[@value='grant_authority_tc']", SelectorType.XPATH);
-        waitAndClick("form-actions[continue-to-grant]", SelectorType.ID);
-        waitAndClick("//*[@value='N']", SelectorType.XPATH);
-        waitAndClick("form-actions[grant]", SelectorType.ID);
-    }
-
     @When("I click the Grant Application button")
     public void iClickTheGrantApplicationButton() {
-        grantingTheApplication();
+        world.internalUIJourney.grantApplicationByTrafficCommissioner();
     }
 
     @Then("validation should be checked and the application should be granted if valid")

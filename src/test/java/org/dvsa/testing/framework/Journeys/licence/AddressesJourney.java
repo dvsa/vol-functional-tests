@@ -24,6 +24,13 @@ public class AddressesJourney extends BasePage {
         this.world = world;
     }
 
+    public void provideSmsNumberIfMissing(String number) {
+        if (isElementPresent("contact[phone_sms]", SelectorType.NAME)
+                && getValue("contact[phone_sms]", SelectorType.NAME).isBlank()) {
+            clearAndEnter("contact[phone_sms]", SelectorType.NAME, number);
+        }
+    }
+
     // Field ids are duplicated across the correspondence and consultant sections, so fields are targeted by name
     public void clearMandatoryCorrespondenceFieldsAndSave() {
         world.selfServeNavigation.navigateToPage("licence", SelfServeSection.ADDRESSES);

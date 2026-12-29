@@ -44,6 +44,7 @@ public class SurrenderLogic extends BasePage {
         world.selfServeUIJourney.addNewAddressDetails(address, world.createApplication.getPostCodeByTrafficArea(), "correspondence_address");
         String contactNumber = "07123465976";
         replaceText("phone_primary", SelectorType.ID, contactNumber);
+        world.addressesJourney.provideSmsNumberIfMissing("07700 900123");
         UniversalActions.clickSaveAndReturn();
     }
 

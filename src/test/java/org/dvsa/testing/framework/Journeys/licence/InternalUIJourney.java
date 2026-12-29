@@ -18,8 +18,10 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.remote.LocalFileDetector;
 import org.openqa.selenium.remote.RemoteWebElement;
+import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.io.IOException;
+import java.time.Duration;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -387,6 +389,30 @@ public class InternalUIJourney extends BasePage {
         if (isElementPresent("//*[@id='inspection-request-confirm[createInspectionRequest]']", SelectorType.XPATH))
             waitAndClick("//*[@id='inspection-request-confirm[createInspectionRequest]']", SelectorType.XPATH);
         click("//*[@id='form-actions[grant]']", SelectorType.XPATH);
+        waitForTextToBePresent("The application has been granted");
+    }
+
+    public void grantApplicationByTrafficCommissioner() {
+        waitAndClickByLinkText("Grant application");
+        waitForTextToBePresent("Grant application");
+        waitAndClick("//*[@value='grant_authority_tc']", SelectorType.XPATH);
+        waitAndClick("form-actions[continue-to-grant]", SelectorType.ID);
+        finishApplicationGrant();
+    }
+
+    void finishApplicationGrant() {
+        By success = By.xpath("//p[@role='alert' and contains(normalize-space(.), 'The application has been granted')]");
+        By grantButton = By.id("form-actions[grant]");
+        new WebDriverWait(getDriver(), Duration.ofSeconds(30)).until(driver ->
+                driver.findElements(success).stream().anyMatch(WebElement::isDisplayed)
+                        || driver.findElements(grantButton).stream().anyMatch(WebElement::isDisplayed));
+        if (getDriver().findElements(success).stream().anyMatch(WebElement::isDisplayed)) {
+            return;
+        }
+        getDriver().findElements(By.xpath("//*[@value='N']")).stream()
+                .filter(element -> element.isDisplayed() && element.isEnabled())
+                .findFirst().ifPresent(WebElement::click);
+        waitAndClick("form-actions[grant]", SelectorType.ID);
         waitForTextToBePresent("The application has been granted");
     }
 
