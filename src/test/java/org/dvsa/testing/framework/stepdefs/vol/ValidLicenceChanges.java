@@ -81,6 +81,7 @@ public class ValidLicenceChanges extends BasePage {
         selectValueFromDropDownByIndex("//*[@id='correspondence_address[countryCode]']", SelectorType.XPATH, 5);
         replaceText("//*[@id='phone_primary']", SelectorType.XPATH, phoneNumber);
         replaceText("//*[@id='$phone_secondary']", SelectorType.XPATH, secondaryPhoneNumber);
+        world.addressesJourney.provideSmsNumberIfMissing();
         replaceText("//*[@id='email']", SelectorType.XPATH, email);
         world.selfServeUIJourney.addNewAddressDetails(newAddress, world.createApplication.getPostCodeByTrafficArea(), "establishment_address");
         click("//*[@id='consultant[add-transport-consultant]']", SelectorType.XPATH);

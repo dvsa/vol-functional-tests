@@ -66,6 +66,9 @@ public class LicenceCreation {
     public synchronized void createApplicationsInTrafficAreas(String operatorType, String licenceType, String region,
                                                              List<String> trafficAreas) throws HttpException {
         world.createApplication.setNiFlag(region.equalsIgnoreCase("NI") ? "Y" : "N");
+        if (region.equalsIgnoreCase("NI")) {
+            world.createApplication.setPostCodeByTrafficArea("BT1 1DN");
+        }
         world.APIJourney.registerAndGetUserDetails(UserType.EXTERNAL.asString());
 
         for (String area : trafficAreas) {

@@ -34,6 +34,7 @@ public class World {
     public LicenceCreation licenceCreation;
 
     public APIJourney APIJourney;
+    public ApplicationAddressSetup applicationAddressSetup;
     public UniversalActions universalActions;
     public GovSignInJourney GovSignInJourney;
 

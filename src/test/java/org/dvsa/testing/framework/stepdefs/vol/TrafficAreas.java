@@ -96,6 +96,7 @@ public class TrafficAreas extends BasePage {
         waitAndEnterText("addressTown", SelectorType.ID, "Nottingham");
         waitAndEnterText("postcode", SelectorType.ID, "M11 1DF");
         waitAndEnterText("phone_primary", SelectorType.ID, "01158410220");
+        world.addressesJourney.provideSmsNumberIfMissing();
         waitAndEnterText("email", SelectorType.ID, world.DataGenerator.getOperatorUserEmail());
         UniversalActions.clickSaveAndContinue();
     }
@@ -241,6 +242,7 @@ public class TrafficAreas extends BasePage {
     private void enterPhoneAndEmail() {
         waitAndClick("//input[@id='phone_primary']", SelectorType.XPATH);
         enterText("phone_primary", SelectorType.ID, "01827353");
+        world.addressesJourney.provideSmsNumberIfMissing();
         enterText("email", SelectorType.ID, "test@test.com");
     }
 

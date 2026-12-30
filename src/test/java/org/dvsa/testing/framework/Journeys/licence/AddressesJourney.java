@@ -1,6 +1,7 @@
 package org.dvsa.testing.framework.Journeys.licence;
 
 import org.dvsa.testing.framework.Injectors.World;
+import org.dvsa.testing.framework.Utils.Generic.DataGenerator;
 import org.dvsa.testing.framework.Utils.Generic.UniversalActions;
 import org.dvsa.testing.framework.enums.SelfServeSection;
 import org.dvsa.testing.framework.pageObjects.BasePage;
@@ -22,6 +23,13 @@ public class AddressesJourney extends BasePage {
 
     public AddressesJourney(World world) {
         this.world = world;
+    }
+
+    public void provideSmsNumberIfMissing() {
+        if (isElementPresent("contact[phone_sms]", SelectorType.NAME)
+                && getValue("contact[phone_sms]", SelectorType.NAME).isBlank()) {
+            clearAndEnter("contact[phone_sms]", SelectorType.NAME, DataGenerator.generateSmsNumber());
+        }
     }
 
     // Field ids are duplicated across the correspondence and consultant sections, so fields are targeted by name
