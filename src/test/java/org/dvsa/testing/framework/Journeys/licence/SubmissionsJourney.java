@@ -6,9 +6,13 @@ import org.dvsa.testing.framework.Utils.Generic.UniversalActions;
 import org.dvsa.testing.framework.pageObjects.BasePage;
 import org.dvsa.testing.framework.pageObjects.enums.SelectorType;
 import org.openqa.selenium.By;
+import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.remote.LocalFileDetector;
 import org.openqa.selenium.remote.RemoteWebElement;
+import org.openqa.selenium.support.ui.WebDriverWait;
+
+import java.time.Duration;
 
 public class SubmissionsJourney extends BasePage {
 
@@ -37,7 +41,22 @@ public class SubmissionsJourney extends BasePage {
         waitAndClickByLinkText("Submissions");
         waitAndClick("add", SelectorType.ID);
         selectValueFromDropDownByIndex("fields[submissionSections][submissionType]", SelectorType.NAME, 13);
-        UniversalActions.clickSubmit();
+        new WebDriverWait(getDriver(), Duration.ofSeconds(30))
+                .ignoring(StaleElementReferenceException.class)
+                .until(driver -> {
+                    if (driver.getCurrentUrl().contains("/submission/details/")) {
+                        return true;
+                    }
+                    for (WebElement submit : driver.findElements(By.id("form-actions[submit]"))) {
+                        if (submit.isDisplayed() && submit.isEnabled()) {
+                            submit.click();
+                            return true;
+                        }
+                    }
+                    return false;
+                });
+        waitForUrlToContain("/submission/details/", 30);
+        waitForElementToBeClickable("Set info complete", SelectorType.LINKTEXT);
     }
 
     public void setInfoCompleteAndAssignSubmission() {

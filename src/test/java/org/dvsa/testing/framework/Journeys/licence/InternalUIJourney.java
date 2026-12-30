@@ -22,6 +22,7 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.io.IOException;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -30,6 +31,7 @@ import static activesupport.driver.Browser.navigate;
 import static activesupport.msWindowsHandles.MSWindowsHandles.focusWindows;
 import static org.dvsa.testing.framework.Utils.Generic.GenericUtils.returnNthNumberSequenceInString;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class InternalUIJourney extends BasePage {
@@ -86,6 +88,25 @@ public class InternalUIJourney extends BasePage {
         waitAndSelectValueFromDropDown("//*[@id='documentTemplate']", SelectorType.XPATH, "GV - Blank letter to operator");
         UniversalActions.clickSubmit();
         waitForTextToBePresent("Amend letter");
+    }
+
+    public void verifyLetterDetails() {
+        waitForTextToBePresent("Amend letter");
+        if (isElementNotPresent("//*[@id='letter-link']", SelectorType.XPATH)) {
+            do {
+                click("//*[contains(text(),'GV - Blank letter to operator')]", SelectorType.XPATH);
+                ArrayList<String> tabs = new ArrayList<>(getWindowHandles());
+                switchToWindow(tabs.get(0));
+            } while (isElementNotPresent("//*[@id='letter-link']", SelectorType.XPATH));
+        }
+        String docStoreLink = getLink("//*[@id='letter-link']", SelectorType.XPATH);
+        assertNotNull(docStoreLink, "The generated letter link is missing");
+        String legacyWebDavUrl = webAppURL.build(ApplicationType.INTERNAL, world.configuration.env, "documents-dav").toString();
+        String internalWebDavUrl = webAppURL.build(ApplicationType.INTERNAL, world.configuration.env, "internal-dav").toString();
+        assertTrue(docStoreLink.startsWith("ms-word:ofe|u|" + legacyWebDavUrl + "/")
+                        || docStoreLink.startsWith("ms-word:ofe|u|" + internalWebDavUrl + "/"),
+                "The generated letter link does not use a supported WebDAV route");
+        assertTrue(docStoreLink.contains(".rtf"), "The generated letter link does not reference an RTF document");
     }
 
     public void generatePTRLetter() {
@@ -323,16 +344,9 @@ public class InternalUIJourney extends BasePage {
         refreshPage();
         waitAndClickByLinkText("Fees");
         world.feeAndPaymentJourney.selectFee();
-
-        String feeAmountXpath = "//td[@data-heading='Fee amount']";
-        String feeAmountText = getDriver().findElement(By.xpath(feeAmountXpath)).getText();
-        String amount = feeAmountText.replace("£", "").trim();
-
-        if (amount.equals("257.00")) {
-            world.feeAndPaymentJourney.payFee("257", "cash");
-        } else if (amount.equals("60.00")) {
-            world.feeAndPaymentJourney.payFee("60", "cash");
-        }
+        String amount = getAttribute("details[maxAmountForValidator]", SelectorType.ID, "value");
+        world.feeAndPaymentJourney.payFee(amount, "cash");
+        waitForTextToBePresent("The payment was made successfully");
     }
 
     public void addAndPublishHearing() {

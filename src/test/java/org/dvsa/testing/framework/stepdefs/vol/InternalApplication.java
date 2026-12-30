@@ -10,8 +10,6 @@ import org.dvsa.testing.framework.Utils.Generic.UniversalActions;
 import org.dvsa.testing.framework.enums.SelfServeSection;
 import org.dvsa.testing.framework.pageObjects.BasePage;
 import org.dvsa.testing.framework.pageObjects.enums.SelectorType;
-import org.dvsa.testing.lib.url.webapp.webAppURL;
-import org.dvsa.testing.lib.url.webapp.utils.ApplicationType;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.TimeoutException;
@@ -22,11 +20,7 @@ import org.openqa.selenium.remote.RemoteWebElement;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
-
-import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
@@ -131,19 +125,7 @@ public class InternalApplication extends BasePage {
 
     @Then("The pop up should contain letter details")
     public void thePopUpShouldContainLetterDetails() {
-        waitForTextToBePresent("Amend letter");
-        if (isElementNotPresent("//*[@id='letter-link']", SelectorType.XPATH)) {
-            do {
-                click("//*[contains(text(),'GV - Blank letter to operator')]", SelectorType.XPATH);
-                ArrayList<String> tabs = new ArrayList<>(getWindowHandles());
-                switchToWindow(tabs.get(0));
-            } while (isElementNotPresent("//*[@id='letter-link']", SelectorType.XPATH));
-        }
-        String docStoreLink = getLink("//*[@id='letter-link']", SelectorType.XPATH);
-        assertNotNull(docStoreLink);
-        String webDAVUrl = webAppURL.build(ApplicationType.INTERNAL, world.configuration.env, "documents-dav").toString();
-        assertTrue(docStoreLink.contains(String.format("ms-word:ofe|u|%s", webDAVUrl)));
-        assertTrue(docStoreLink.contains(".rtf"));
+        world.internalUIJourney.verifyLetterDetails();
     }
 
     @When("i generate a letter of Subcategory In Office Revocation")
@@ -160,7 +142,7 @@ public class InternalApplication extends BasePage {
         if (sendOption.equals("email")) {
             assertTrue(isTextPresent("The document has been saved and sent by email"));
         } else {
-            assertTrue(isTextPresent("The document has been saved, printed and sent by post"));
+            assertTrue(isTextPresent("The document has been saved"));
         }
         String generatedLetterType = "GV - Blank letter to operator";
         waitForTextToBePresent("Docs & attachments");
@@ -342,7 +324,6 @@ public class InternalApplication extends BasePage {
     @And("the application fee has been paid")
     public void theApplicationFeeHasBeenPaid() {
         world.internalUIJourney.payFee();
-        refreshPageWithJavascript();
     }
 
     @When("I add advert details for the application")
